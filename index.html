@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b1d">
+  <title>SkillSync — Interactive Web Development Training Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div id="app">
+    <aside class="sidebar" id="sidebar">
+      <button class="brand" data-route="dashboard" aria-label="Go to dashboard">
+        <span class="brand-mark">S<span>S</span></span><span class="brand-name">SkillSync</span>
+      </button>
+      <nav class="nav-list" aria-label="Primary navigation">
+        <button class="nav-item active" data-route="dashboard"><span>⌂</span><b>Dashboard</b></button>
+        <button class="nav-item" data-route="skillpath"><span>⌁</span><b>SkillPath</b></button>
+        <button class="nav-item" data-route="modules"><span>▤</span><b>Learning Modules</b></button>
+        <p class="nav-label">Practice Studio</p>
+        <button class="nav-item" data-route="codelab"><span>&lt;/&gt;</span><b>CodeLab</b></button>
+        <button class="nav-item" data-route="bugs"><span>⌕</span><b>Bug Detective</b></button>
+        <button class="nav-item" data-route="arena"><span>◫</span><b>Responsive Arena</b></button>
+        <button class="nav-item" data-route="build"><span>◇</span><b>BuildQuest</b></button>
+        <button class="nav-item" data-route="proof"><span>✓</span><b>SkillProof</b></button>
+        <p class="nav-label">Growth</p>
+        <button class="nav-item" data-route="projects"><span>▱</span><b>My Projects</b></button>
+        <button class="nav-item" data-route="competencies"><span>◉</span><b>My Competencies</b></button>
+        <button class="nav-item" data-route="career"><span>◎</span><b>Career Compass</b></button>
+        <button class="nav-item" data-route="horizon"><span>✦</span><b>Tech Horizon</b></button>
+        <button class="nav-item" data-route="toolkit"><span>⌘</span><b>Developer Toolkit</b></button>
+      </nav>
+      <div class="sidebar-profile"><div class="avatar">AM</div><div><strong>Alex Morgan</strong><small>Frontend Explorer</small></div><button aria-label="Profile settings">⋯</button></div>
+    </aside>
+
+    <main class="main-shell">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="Toggle navigation">☰</button>
+        <div class="breadcrumbs"><span id="sectionLabel">Workspace</span><b>/</b><strong id="pageLabel">Dashboard</strong></div>
+        <div class="top-actions"><button class="icon-button" id="searchButton" aria-label="Search">⌕</button><button class="icon-button" id="themeButton" aria-label="Toggle theme">☼</button><button class="xp-button"><span>◆</span> <b id="xpValue">340</b> XP</button></div>
+      </header>
+      <div id="mainContent" class="content"></div>
+    </main>
+  </div>
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search SkillSync">
+    <div class="search-box"><input id="searchInput" type="search" placeholder="Search lessons, tools, projects..."><button id="closeSearch">×</button><div id="searchResults"></div></div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
