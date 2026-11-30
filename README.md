@@ -23,6 +23,16 @@ Open `http://127.0.0.1:8000`, create an account, and sign in. Use the same email
 
 When an account has no saved row, SkillSync starts with an empty state and asks whether to import the old `skillsyncState` saved in that browser. Each learner's state is stored in their own Supabase row.
 
+## Deploy SkillSync to Vercel
+
+The local `server.mjs` runs on your PC; Vercel uses [`api/config.js`](./api/config.js) to provide the Supabase configuration endpoint.
+
+1. In Vercel, open the SkillSync project and go to **Settings → Environment Variables**.
+2. Add `SUPABASE_URL` with your Supabase Project URL, and `SUPABASE_ANON_KEY` with your publishable key (or legacy `anon` key). Set them for **Production** and **Preview** if you use preview deployments. Never use a `service_role` or secret key.
+3. Redeploy the project so the function and environment variables take effect.
+4. Confirm `https://your-site/api/config` returns JSON with `url` and `anonKey` fields, then sign in on the deployed site.
+5. In Supabase Authentication URL settings, allow your deployed site URL for redirects.
+
 ## Open SkillSync on a phone
 
 Connect the phone and PC to the same trusted Wi-Fi. Find the PC's Wi-Fi IPv4 address with `ipconfig`, then set `HOST` before starting the server:
@@ -47,6 +57,7 @@ Set `HOST` to the PC's actual Wi-Fi IPv4 address, and open `http://192.168.x.x:8
 - `js/features/` — search and page-specific interaction handlers.
 - `js/router.js` — route rendering.
 - `server.mjs` — local static-file server and public Supabase configuration endpoint.
+- `api/config.js` — Vercel function for the public Supabase configuration endpoint.
 - `supabase/schema.sql` — learner-state table and per-user row-level security policies.
 
 The Supabase publishable/anon key is intended for browser use. Row-level security is required; never place a Supabase `service_role` key in frontend code or expose it through the local server.
