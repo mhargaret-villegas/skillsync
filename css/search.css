@@ -2,6 +2,9 @@
 .search-modal.open { display: flex; }
 .search-box { width: min(560px, calc(100% - 30px)); padding: 12px; position: relative; background: rgba(30, 27, 74, .92); }
 .search-box input { width: 100%; height: 48px; border: 0; border-bottom: 1px solid var(--glass-border); background: transparent; color: #fff; padding: 0 42px 0 10px; outline: 0; }
-.search-box button { position: absolute; right: 18px; top: 20px; border: 0; background: transparent; color: #fff; }
+#searchInput { -webkit-appearance: none; appearance: none; }
+#searchInput::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+#searchInput::-ms-clear { display: none; }
+.search-box > #closeSearch { position: absolute; right: 18px; top: 20px; border: 0; background: transparent; color: #fff; }
 .search-result { padding: 12px; font-size: 11px; border-bottom: 1px solid rgba(255,255,255,.08); }
 

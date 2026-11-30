@@ -2,7 +2,7 @@ import { module01Lessons } from './module-01-lessons.js';
 
 export const learningModules = [
   {
-    number:'01', title:'Web Development Foundations', description:'Understand the browser, project setup, and how HTML, CSS, and JavaScript work together.', lessons:'10 lessons', progress:'48%',
+    number:'01', title:'Web Development Foundations', description:'Understand the browser, project setup, and how HTML, CSS, and JavaScript work together.', lessons:'10 lessons', progress:'0%',
     curriculum:module01Lessons,
     topic:'How a website comes together',
     definition:'Web development is the work of planning, building, and maintaining websites. HTML gives a page its content, CSS controls its appearance, JavaScript adds behavior, and a browser combines them into the page you use.',
@@ -12,7 +12,7 @@ export const learningModules = [
     caption:'A website is assembled in layers, just like planning and fitting out a useful space.'
   },
   {
-    number:'02', title:'HTML5 Structure and Content', description:'Create meaningful, accessible page structure with headings, text, media, tables, and forms.', lessons:'16 lessons', progress:'68%',
+    number:'02', title:'HTML5 Structure and Content', description:'Create meaningful, accessible page structure with headings, text, media, tables, and forms.', lessons:'16 lessons', progress:'0%',
     topic:'Semantic HTML and page structure',
     definition:'HTML is the markup language used to describe the content and structure of a webpage. Elements such as headings, navigation, and main content tell the browser and assistive tools what each part is for.',
     analogy:'HTML is like the labeled sections and shelves in a library. Clear labels help visitors find the entrance, reference area, and books instead of facing one unlabeled room.',
@@ -21,7 +21,7 @@ export const learningModules = [
     caption:'Semantic elements are the labels that make a page easier to understand and navigate.'
   },
   {
-    number:'03', title:'CSS3 Styling and Visual Design', description:'Use typography, color, spacing, backgrounds, and transitions to create polished interfaces.', lessons:'19 lessons', progress:'20%',
+    number:'03', title:'CSS3 Styling and Visual Design', description:'Use typography, color, spacing, backgrounds, and transitions to create polished interfaces.', lessons:'19 lessons', progress:'0%',
     topic:'CSS rules and visual styling',
     definition:'CSS is the language that controls how HTML content looks. Rules can set colors, fonts, spacing, borders, and visual changes for different states or screen sizes.',
     analogy:'CSS is like decorating a room after its walls and doors are in place. You choose the paint, lighting, and furniture without changing what the room is built for.',

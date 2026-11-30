@@ -18,6 +18,16 @@
 .module-learning > summary::marker { content: ""; }
 .module-learning[open] > summary span { transform: rotate(180deg); }
 .module-learning-content { padding-top: 10px; }
+.module-lock-status {
+  margin: 8px 0 0 !important;
+  color: #b6c8df !important;
+  font-size: 11px !important;
+  font-weight: 700;
+}
+.module-card[data-module-locked="true"] .module-learning > summary {
+  color: #879bb7;
+  cursor: not-allowed;
+}
 .lesson-topic {
   margin: 0 0 10px;
   color: #83dfff !important;
@@ -309,6 +319,44 @@
   background: #08152a;
 }
 .lesson-analogy3d-frame { height: 480px; }
+.lesson-quiz-question {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(105, 173, 246, .25);
+  border-radius: 10px;
+}
+.lesson-quiz-question legend {
+  padding: 0 5px;
+  color: #d7edff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.lesson-quiz-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 5px 2px;
+  color: #c1d0e9;
+  font-size: 15px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+.lesson-quiz-option input {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin: 3px 0 0;
+  accent-color: #16a7e8;
+}
+.lesson-quiz-option input:disabled { cursor: not-allowed; }
+.lesson-read-step > button:disabled,
+.lesson-quiz > button:disabled,
+.lesson-complete-button:disabled { opacity: .58; cursor: not-allowed; }
+.lesson-read-status,
+.lesson-quiz-feedback { margin-top: 10px !important; }
+.lesson-quiz-feedback { font-weight: 700; }
 .module-lesson-list { display: grid; gap: 8px; }
 .module-lesson-link {
   display: grid;
@@ -329,6 +377,7 @@
   border-color: rgba(72, 161, 244, .65);
   background: rgba(15, 66, 122, .48);
 }
+.module-lesson-link:disabled { opacity: .58; cursor: not-allowed; }
 .module-lesson-link-title { font-size: 14px; font-weight: 700; }
 .module-lesson-link-time,
 .module-lesson-link-status {
@@ -360,6 +409,9 @@
   .lesson-reading .lesson-topic-section h5,
   .lesson-reading .module-completion h5 { font-size: 16px; }
   .lesson-reading .lesson-code { padding: 12px; font-size: 12px; }
+  .lesson-quiz-question { padding: 10px; }
+  .lesson-quiz-question legend { font-size: 14px; }
+  .lesson-quiz-option { font-size: 14px; }
   .lesson-simulation-frame { height: 560px; }
   .lesson-analogy3d-frame { height: 400px; }
   .module-lesson-link { grid-template-columns: auto minmax(0, 1fr); gap: 7px 10px; }

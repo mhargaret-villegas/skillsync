@@ -125,7 +125,9 @@
       transform: translateX(-50%);
       pointer-events: none;
       white-space: nowrap;
+      transition: opacity .25s ease;
     }
+    .rotate-hint.is-hidden { opacity: 0; }
     .load-note {
       position: absolute;
       z-index: 1;
@@ -284,6 +286,7 @@
     const stepCounter = document.getElementById('stepCounter');
     const stepTitle = document.getElementById('stepTitle');
     const stepDescription = document.getElementById('stepDescription');
+    const rotateHint = document.querySelector('.rotate-hint');
     const progressDots = [...document.querySelectorAll('.progress-dot')];
 
     const scene = new THREE.Scene();
@@ -302,6 +305,7 @@
     controls.minPolarAngle = 0.55;
     controls.maxPolarAngle = 1.48;
     controls.target.set(0, 0, 0);
+    controls.addEventListener('start', () => rotateHint.classList.add('is-hidden'));
 
     const hemisphereLight = new THREE.HemisphereLight(0xe4f2ff, 0x31445e, 1.8);
     scene.add(hemisphereLight);

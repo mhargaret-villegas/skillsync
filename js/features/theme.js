@@ -1,9 +1,16 @@
-﻿export function initTheme(state, saveState){
+﻿export function applyTheme(theme){
+  const lightMode = theme === 'light';
+  document.body.classList.toggle('light', lightMode);
+  document.documentElement.classList.toggle('light', lightMode);
+}
+
+export function initTheme(state, saveState){
   const themeButton = document.getElementById('themeButton');
-  if (state.theme === 'light') document.body.classList.add('light');
+  applyTheme(state.theme);
   themeButton.addEventListener('click', () => {
-    document.body.classList.toggle('light');
-    state.theme = document.body.classList.contains('light') ? 'light' : 'dark';
+    const lightMode = document.body.classList.toggle('light');
+    document.documentElement.classList.toggle('light', lightMode);
+    state.theme = lightMode ? 'light' : 'dark';
     saveState();
   });
 }

@@ -29,6 +29,11 @@ export const module01Lessons = [
       { question: 'Which app requests and displays a website?', answer: 'The browser.' },
       { question: 'What does a web server send back in this simplified example?', answer: 'Website files, such as HTML, CSS, JavaScript, and images.' },
       { question: 'Does the browser merely store and pass through the page unchanged?', answer: 'No. It reads the files and displays the page.' }
+    ],
+    quiz: [
+      { question: 'Which app requests and displays a website?', options: ['A web browser', 'A web server', 'A text editor'], answer: 0 },
+      { question: 'What does a web server send back?', options: ['A paper menu', 'Website files such as HTML, CSS, and JavaScript', 'Only a picture of the screen'], answer: 1 },
+      { question: 'What does the browser do with the files?', options: ['Stores every website forever', 'Reads them and displays the webpage', 'Replaces the web server'], answer: 1 }
     ]
   },
   {

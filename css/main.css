@@ -12,3 +12,53 @@
 @import "./pages/dashboard.css";
 @import "./pages/learning-details.css";
 @import "./pages/career-details.css";
+@import "./auth.css";
+
+:root {
+  --scrollbar-track: rgba(3, 17, 40, .9);
+  --scrollbar-thumb: #287cc5;
+  --scrollbar-thumb-hover: #48b6ef;
+}
+
+html.light,
+body.light {
+  --scrollbar-track: rgba(105, 139, 179, .18);
+  --scrollbar-thumb: #6f95bf;
+  --scrollbar-thumb-hover: #347bb9;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar-thumb {
+  min-height: 32px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--scrollbar-thumb);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); background-clip: padding-box; }
+*::-webkit-scrollbar-corner { background: var(--scrollbar-track); }
+
+.backend-status[hidden] { display: none; }
+.backend-status { position: fixed; z-index: 100; right: 20px; bottom: 20px; max-width: min(440px, calc(100vw - 40px)); padding: 12px 15px; border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text); background: rgba(9, 25, 53, .96); box-shadow: 0 12px 36px rgba(0, 0, 0, .28); font-size: 12px; line-height: 1.5; }
+.backend-status[data-kind="error"] { border-color: rgba(255, 126, 147, .65); color: #ffe2e7; background: rgba(92, 24, 43, .97); }
+.backend-status[data-kind="success"] { border-color: rgba(102, 230, 189, .5); color: #c9ffed; }
+body.light .backend-status { color: #17365b; background: rgba(250, 252, 255, .98); }
+body.light .backend-status[data-kind="error"] { color: #8e213a; background: rgba(255, 244, 246, .98); }
+@media (max-width: 760px) {
+  .backend-status { right: 16px; bottom: 16px; left: 16px; max-width: none; }
+}

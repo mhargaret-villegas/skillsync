@@ -111,7 +111,9 @@
       transform: translateX(-50%);
       pointer-events: none;
       white-space: nowrap;
+      transition: opacity .25s ease;
     }
+    .rotate-hint.is-hidden { opacity: 0; }
     .caption-card {
       position: absolute;
       z-index: 2;
@@ -188,6 +190,7 @@
     const sceneHost = document.getElementById('scene');
     const loadNote = document.getElementById('loadNote');
     const themeButton = document.getElementById('themeButton');
+    const rotateHint = document.querySelector('.rotate-hint');
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 100);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
@@ -204,6 +207,7 @@
     controls.minPolarAngle = 0.52;
     controls.maxPolarAngle = 1.45;
     controls.target.set(0, 0.75, 0);
+    controls.addEventListener('start', () => rotateHint.classList.add('is-hidden'));
 
     const hemisphereLight = new THREE.HemisphereLight(0xe4f2ff, 0x31445e, 1.8);
     scene.add(hemisphereLight);

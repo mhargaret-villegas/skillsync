@@ -1,4 +1,6 @@
-﻿export const landing = () => `
+import { module01Lessons } from '../data/module-01-lessons.js';
+
+export const landing = () => `
 <section class="landing">
   <div class="landing-hero">
     <div class="landing-copy">
@@ -12,12 +14,14 @@
 </section>`;
 
 export const dashboard = () => {
-  const today = new Intl.DateTimeFormat('en', {weekday:'long', month:'long', day:'numeric'}).format(new Date());
+  const now = new Date();
+  const today = new Intl.DateTimeFormat('en', {weekday:'long', month:'long', day:'numeric'}).format(now);
+  const dateTime = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
   return `
   <div class="dashboard-page">
     <section class="dashboard-hero">
       <div class="hero-copy">
-        <div class="hero-date">${today} <span aria-hidden="true">♛</span></div>
+        <div class="hero-date"><time data-current-date datetime="${dateTime}">${today}</time> <span aria-hidden="true">♛</span></div>
         <h1>Sync Your Skills.<br><span>Build Your Future.</span></h1>
         <p>Your personalized learning hub for in-demand tech skills<br class="desktop-break"> and career growth.</p>
         <button class="hero-cta" data-route="modules">Continue Learning <span aria-hidden="true">→</span></button>
@@ -44,13 +48,13 @@ export const dashboard = () => {
     <section class="progress-panel">
       <div class="panel-title"><span class="title-icon bars-icon" aria-hidden="true"><i></i><i></i><i></i></span><h2>Your Learning Progress</h2><button class="view-details" data-route="competencies">View Details <span aria-hidden="true">→</span></button></div>
       <div class="progress-content">
-        <div class="progress-ring" role="img" aria-label="Overall progress: 78 percent"><div><strong>78%</strong><span>Overall Progress</span></div></div>
+        <div class="progress-ring" data-dashboard-progress role="img" aria-label="Module 01 progress: 0 percent"><div><strong data-dashboard-progress-value>0%</strong><span>Module 01 Progress</span></div></div>
         <div class="progress-divider"></div>
-        <div class="metric-card"><span class="metric-icon book-icon" aria-hidden="true">▤</span><strong>12</strong><small>Lessons Completed</small></div>
-        <div class="metric-card"><span class="metric-icon folder-icon" aria-hidden="true">▰</span><strong>02</strong><small>Projects</small></div>
-        <div class="metric-card"><span class="metric-icon star-icon" aria-hidden="true">★</span><strong>08</strong><small>Skills Practiced</small></div>
-        <div class="metric-card"><span class="metric-icon clock-icon" aria-hidden="true">◷</span><strong>24h+</strong><small>Learning Time</small></div>
-        <div class="progress-chart" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="metric-card"><span class="metric-icon book-icon" aria-hidden="true">▤</span><strong data-dashboard-lessons-completed>0</strong><small>Lessons Completed</small></div>
+        <div class="metric-card"><span class="metric-icon folder-icon" aria-hidden="true">▰</span><strong data-dashboard-projects-completed>0</strong><small>Projects Completed</small></div>
+        <div class="metric-card"><span class="metric-icon star-icon" aria-hidden="true">★</span><strong data-dashboard-objectives-practiced>0</strong><small>Objectives Practiced</small></div>
+        <div class="metric-card"><span class="metric-icon clock-icon" aria-hidden="true">◷</span><strong data-dashboard-learning-time>0m</strong><small>Estimated Learning Time</small></div>
+        <div class="progress-chart" aria-hidden="true">${module01Lessons.map((_,index)=>`<span data-progress-lesson="${index}"></span>`).join('')}</div>
       </div>
     </section>
 
@@ -60,7 +64,7 @@ export const dashboard = () => {
         <div class="target-art" aria-hidden="true"><div class="target-rings"><i></i><i></i><i></i><b>➤</b></div></div>
         <div class="focus-divider"></div>
         <div class="focus-tasks">
-          <label><input type="checkbox" checked><span>Review CSS selectors</span></label>
+          <label><input type="checkbox"><span>Review CSS selectors</span></label>
           <label><input type="checkbox"><span>Complete the practice quiz</span></label>
           <label><input type="checkbox"><span>Try a mini coding challenge</span></label>
         </div>

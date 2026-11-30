@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#06132e">
   <title>SkillSync — Your Learning Dashboard</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://esm.sh" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
@@ -13,21 +14,49 @@
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <div id="app">
+  <section class="auth-screen" id="authScreen" aria-labelledby="authTitle" hidden>
+    <div class="auth-card">
+      <img class="auth-logo" src="assets/images/logo.svg" alt="">
+      <p class="eyebrow">YOUR LEARNING JOURNEY</p>
+      <h1 id="authTitle">Welcome to SkillSync</h1>
+      <p class="auth-intro">Sign in with the same account on your PC and phone to sync your lessons, projects, and preferences.</p>
+      <form id="authForm">
+        <label for="authEmail">Email address</label>
+        <input id="authEmail" name="email" type="email" autocomplete="email" required>
+        <label for="authPassword">Password</label>
+        <input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" required>
+        <button class="primary-button auth-submit" id="authSubmitButton" type="submit">Sign in</button>
+      </form>
+      <p class="auth-message" id="authMessage" aria-live="polite" hidden></p>
+      <button class="auth-mode-toggle" id="authModeButton" type="button">New to SkillSync? Create an account</button>
+      <button class="secondary-button auth-sign-out" id="authSignOutButton" type="button" hidden>Sign out</button>
+      <p class="auth-privacy">Your learning data is private to your account.</p>
+    </div>
+  </section>
+  <div id="app" hidden>
     <aside class="sidebar" id="sidebar">
       <button class="brand" data-route="dashboard" aria-label="Go to dashboard">
         <img class="brand-mark" src="assets/images/logo.svg" alt="" aria-hidden="true"><span class="brand-name">Skill<span>Sync</span></span>
       </button>
       <nav class="nav-list" aria-label="Primary navigation">
-        <button class="nav-item active" data-route="dashboard"><span>⌂</span><b>Dashboard</b></button>
+        <button class="nav-item active" data-route="dashboard">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.8 12 3l9 7.8h-2.2v9.3h-5.1v-5.8h-3.4v5.8H5.2v-9.3z"/></svg></span>
+          <b>Dashboard</b>
+        </button>
         <details class="nav-group">
-          <summary><span>▣</span><b>Learning Hub</b><span class="nav-chevron">⌄</span></summary>
+          <summary>
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5.5c2.9-1.1 5.7-.7 9 1.3v13c-3.3-2-6.1-2.4-9-1.3v-13Zm18 0c-2.9-1.1-5.7-.7-9 1.3v13c3.3-2 6.1-2.4 9-1.3v-13Z"/><path d="M5.4 9.2c1.4-.3 2.7-.2 4 .3M5.4 12c1.4-.3 2.7-.2 4 .3m5.2-2.8c1.4-.5 2.7-.6 4-.3m-4 3.1c1.4-.5 2.7-.6 4-.3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.2" opacity=".55"/></svg></span>
+            <b>Learning Hub</b><span class="nav-chevron">⌄</span>
+          </summary>
           <div class="nav-sublist">
             <button class="nav-subitem" data-route="modules">Learning Modules</button>
           </div>
         </details>
         <details class="nav-group">
-          <summary><span>▱</span><b>Career Explorer</b><span class="nav-chevron">⌄</span></summary>
+          <summary>
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2V7h3.5A2.5 2.5 0 0 1 22 9.5v9a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5v-9A2.5 2.5 0 0 1 4.5 7H8V4.5Zm2 0V7h4V4.5h-4ZM4 11v7.5c0 .3.2.5.5.5h15c.3 0 .5-.2.5-.5V11h-6v2h-4v-2H4Z"/></svg></span>
+            <b>Career Explorer</b><span class="nav-chevron">⌄</span>
+          </summary>
           <div class="nav-sublist">
             <button class="nav-subitem" data-route="career">Career Compass</button>
             <button class="nav-subitem" data-route="projects">My Projects</button>
@@ -35,7 +64,10 @@
           </div>
         </details>
         <details class="nav-group">
-          <summary><span>✦</span><b>Future Expansions</b><span class="nav-chevron">⌄</span></summary>
+          <summary>
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21.3 2.7c-5.1-.6-9.7 1.1-12.8 4.2l-2.8 2.8 8.6 8.6 2.8-2.8c3.1-3.1 4.8-7.7 4.2-12.8ZM13.6 8.4a2 2 0 1 1 2.8 2.8 2 2 0 0 1-2.8-2.8ZM8.4 12.6c-2.2-.2-4.5 1-5.8 3.6l4.8.4.4 4.8c2.6-1.3 3.8-3.6 3.6-5.8l-3-3Z"/></svg></span>
+            <b>Future Expansions</b><span class="nav-chevron">⌄</span>
+          </summary>
           <div class="nav-sublist">
             <button class="nav-subitem" data-route="horizon">Tech Horizon</button>
             <button class="nav-subitem" data-route="toolkit">Developer Toolkit</button>
@@ -54,26 +86,24 @@
     <main class="main-shell">
       <header class="topbar">
         <button class="menu-button" id="menuButton" aria-label="Toggle navigation">☰</button>
-        <button class="search-trigger" id="searchButton" aria-label="Search skills, topics, or career paths">
+        <button class="search-trigger" id="searchButton" aria-label="Search modules, lessons, skills, or career paths">
           <span class="search-glyph" aria-hidden="true"></span>
-          <span>Search skills, topics, or career paths...</span>
+          <span>Search modules, lessons, or topics...</span>
           <kbd>Ctrl + K</kbd>
         </button>
         <div class="top-actions">
-          <button class="icon-button notification-button" aria-label="Notifications, 3 unread">
-            <svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
-            <span class="notification-count">3</span>
-          </button>
           <button class="icon-button" id="themeButton" aria-label="Toggle light theme">☼</button>
-          <div class="top-profile"><div class="avatar">AM</div><span>Alex</span><span class="profile-chevron" aria-hidden="true">⌄</span></div>
+          <div class="top-profile"><div class="avatar" id="profileAvatar">SS</div><span id="profileName">Learner</span><span class="profile-chevron" aria-hidden="true">⌄</span></div>
+          <button class="secondary-button account-sign-out" id="signOutButton" type="button">Sign out</button>
         </div>
       </header>
       <div id="mainContent" class="content"></div>
     </main>
   </div>
   <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search SkillSync">
-    <div class="search-box"><input id="searchInput" type="search" placeholder="Search lessons, tools, projects..."><button id="closeSearch">×</button><div id="searchResults"></div></div>
+    <div class="search-box"><input id="searchInput" type="search" placeholder="Search modules, lessons, tools, projects..."><button id="closeSearch">×</button><div id="searchResults"></div></div>
   </div>
+  <div class="backend-status" id="backendStatus" role="status" aria-live="polite" hidden></div>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -100,19 +100,45 @@ const renderLessonContent = (lesson, index, totalLessons) => {
         <p><strong>Expected result:</strong> ${escapeHtml(lesson.activity.expected)}</p>
         <p><strong>Hint:</strong> ${escapeHtml(lesson.activity.hint)}</p>
       </section>
-      <section class="lesson-explainer lesson-quick-check">
-        <h4>Quick Check</h4>
-        <ol>${lesson.checks.map(check => `
-          <li>
-            <p>${escapeHtml(check.question)}</p>
-            <details><summary>Reveal answer</summary><p>${escapeHtml(check.answer)}</p></details>
-          </li>`).join('')}
-        </ol>
-      </section>
-      <section class="lesson-explainer lesson-summary">
-        <h4>Lesson Summary</h4>
-        <p>${escapeHtml(lesson.summary)}</p>
-      </section>
+      ${lesson.quiz ? `
+        <section class="lesson-explainer lesson-summary">
+          <h4>Lesson Summary</h4>
+          <p>${escapeHtml(lesson.summary)}</p>
+        </section>
+        <section class="lesson-explainer lesson-read-step">
+          <h4>Step 1 — Mark Lesson 01 as read</h4>
+          <p>Read the lesson, then mark it as read before answering the questions.</p>
+          <button type="button" class="lesson-complete-button" data-mark-lesson-read>Mark as read</button>
+          <p class="lesson-read-status" data-lesson-read-status aria-live="polite">Not marked as read</p>
+        </section>
+        <form class="lesson-explainer lesson-quick-check lesson-quiz" data-lesson-quiz novalidate>
+          <h4>Step 2 — Answer the questions to unlock Lesson 02</h4>
+          <p>Answer every question correctly. You can try again if you need to review the lesson.</p>
+          ${lesson.quiz.map((question,questionIndex) => `
+            <fieldset class="lesson-quiz-question">
+              <legend>${questionIndex + 1}. ${escapeHtml(question.question)}</legend>
+              ${question.options.map((option,optionIndex) => `
+                <label class="lesson-quiz-option">
+                  <input type="radio" name="lesson-01-question-${questionIndex}" value="${optionIndex}" data-correct="${optionIndex === question.answer}" required>
+                  <span>${escapeHtml(option)}</span>
+                </label>`).join('')}
+            </fieldset>`).join('')}
+          <button type="submit" class="lesson-complete-button" data-submit-lesson-quiz>Check answers</button>
+          <p class="lesson-quiz-feedback" data-lesson-quiz-feedback role="status" aria-live="polite">Mark Lesson 01 as read to begin the quick check.</p>
+        </form>` : `
+        <section class="lesson-explainer lesson-quick-check">
+          <h4>Quick Check</h4>
+          <ol>${lesson.checks.map(check => `
+            <li>
+              <p>${escapeHtml(check.question)}</p>
+              <details><summary>Reveal answer</summary><p>${escapeHtml(check.answer)}</p></details>
+            </li>`).join('')}
+          </ol>
+        </section>
+        <section class="lesson-explainer lesson-summary">
+          <h4>Lesson Summary</h4>
+          <p>${escapeHtml(lesson.summary)}</p>
+        </section>`}
       ${lesson.completion ? `
         <section class="lesson-explainer module-completion">
           <h4>Module Completion</h4>
@@ -137,7 +163,7 @@ export const skillpath = () => `
 <div class="page-title"><div><div class="eyebrow">Competency roadmap</div><h1>SkillPath</h1><p>A practical route from web foundations to an independent frontend project.</p></div></div>
 <div class="path-map glass"><div class="path-grid">
 ${[
-['01','Web Foundations','Available','Learn how browsers, HTML, CSS and JavaScript work together.','48%'],['02','HTML5 Structure','Current','Build meaningful and accessible page structures.','68%'],['03','CSS3 Styling','Available','Create consistent visual systems and polished interfaces.','20%'],['04','CSS Layout','Locked','Master Flexbox and CSS Grid layouts.','0%'],['05','Responsive Design','Locked','Adapt interfaces across mobile, tablet and desktop.','0%'],['06','JavaScript','Locked','Add variables, logic, functions and DOM interaction.','0%'],['07','Git & GitHub','Locked','Track changes and publish your work.','0%'],['08','Frontend Capstone','Locked','Combine skills in an independent portfolio project.','0%']
+['01','Web Foundations','Not started','Learn how browsers, HTML, CSS and JavaScript work together.','0%'],['02','HTML5 Structure','Not started','Build meaningful and accessible page structures.','0%'],['03','CSS3 Styling','Not started','Create consistent visual systems and polished interfaces.','0%'],['04','CSS Layout','Locked','Master Flexbox and CSS Grid layouts.','0%'],['05','Responsive Design','Locked','Adapt interfaces across mobile, tablet and desktop.','0%'],['06','JavaScript','Locked','Add variables, logic, functions and DOM interaction.','0%'],['07','Git & GitHub','Locked','Track changes and publish your work.','0%'],['08','Frontend Capstone','Locked','Combine skills in an independent portfolio project.','0%']
 ].map(n=>`<article class="path-node glass ${n[2].toLowerCase()}"><div class="node-top"><span class="node-number">${n[0]}</span><span class="node-status">${n[2]}</span></div><h3>${n[1]}</h3><p>${n[3]}</p><div class="progress-track"><div class="progress-fill" style="width:${n[4]}"></div></div></article>`).join('')}
 </div></div>`;
 
@@ -146,11 +172,20 @@ export const modules = () => `
 <div class="module-grid">${learningModules.map(m=>`
   <article class="module-card glass" data-module-number="${m.number}" ${m.curriculum ? `data-module-total="${m.curriculum.length}"` : ''}>
     <div class="eyebrow">Module ${m.number}</div>
-    <h3>${m.title}</h3>
+    <div class="module-card-title-row">
+      <h3>${m.title}</h3>
+      <span class="module-lock-icon" data-module-lock-icon role="img" aria-label="Locked" title="Locked" ${m.number === '01' ? 'hidden' : ''}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+          <path d="M8 10V7a4 4 0 1 1 8 0v3"></path>
+        </svg>
+      </span>
+    </div>
     <p>${m.description}</p>
+    ${m.number === '01' ? '' : '<p class="module-lock-status" data-module-lock-status>Locked · Complete all Module 01 lessons to unlock</p>'}
     <div class="progress-track"><div class="progress-fill" ${m.curriculum ? 'data-module-progress-fill' : ''} style="width:${m.curriculum ? '0%' : m.progress}"></div></div>
     <div class="module-meta"><span ${m.curriculum ? 'data-module-lesson-progress' : ''}>${m.curriculum ? `0 of ${m.curriculum.length} lessons completed` : m.lessons}</span><span ${m.curriculum ? 'data-module-progress-label' : ''}>${m.curriculum ? '0% complete' : `${m.progress} complete`}</span></div>
-    <details class="module-learning">
+    <details class="module-learning" ${m.number === '01' ? '' : 'data-module-gate'}>
       <summary>${m.curriculum ? `Explore ${m.curriculum.length} lessons` : 'Explore lesson'} <span aria-hidden="true">⌄</span></summary>
       <div class="module-learning-content">
         ${m.curriculum ? `<nav class="module-lesson-list" aria-label="Module ${m.number} lesson list">${m.curriculum.map(renderLessonLink).join('')}</nav>` : `

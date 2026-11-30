@@ -20,29 +20,30 @@
 - **Project name:** SkillSync
 - **Project purpose:** Interactive, competency-based web development training studio
 - **Main technologies:** HTML5, CSS3, vanilla JavaScript
-- **Current status:** In progress — responsive dashboard and learning features implemented; project structure refactor completed and browser-verified
+- **Current status:** In progress — responsive dashboard and learning features implemented; Supabase project configuration is set locally, awaiting the RLS schema and live app verification
 - **Last updated:** 2026-11-30
 
 ## Current Status
 
 - **Working features:** Responsive blue-silver dashboard and navigation, landing page, SkillPath, learning modules, CodeLab preview, Bug Detective, viewport simulator, BuildQuest, SkillProof, projects, competencies, career compass, tech horizon, and developer toolkit
-- **Partially working features:** Some interactions use representative challenges and sample progress; full curriculum content remains to be expanded
-- **Features not started:** Server-side accounts, database persistence, and the future curriculum tracks
+- **Partially working features:** Supabase sign-in is configured and reachable, but per-account persistence needs the SQL schema applied and the app run; some interactions use representative challenges and the full curriculum remains to be expanded
+- **Features not started:** The future curriculum tracks
 
 ## Feature Tracker
 
 | Feature | Status | Notes |
 |---|---|---|
 | Landing page | Completed | Glassmorphism hero and platform introduction |
-| Dashboard | Completed | Blue-silver learning overview, progress metrics, daily focus, and responsive layout |
+| Dashboard | Completed | Blue-silver learning overview; current date refreshes while the page remains open; sample notification badge removed; Module 01 completion ring, lesson/objective/project counts, and estimated time use saved lesson progress and start at zero |
 | SkillPath | Completed | Visual progression with module states |
-| Learning Modules | In progress | Module 01 has 10 structured beginner lessons, each with a matching 3D analogy, navigation, and saved completion indicators; other modules retain their existing content |
+| Learning Modules | In progress | Module 01 has 10 structured beginner lessons with 3D analogies and saved completion indicators; global search finds modules and lesson content while respecting locks; locked modules display a lock icon; lesson, module, SkillPath, project, and competency progress starts at zero; Lesson 01 requires a read confirmation and a passed quiz before Lessons 02–10 unlock; Modules 02–08 unlock after all 10 lessons |
 | CodeLab | Completed | Functional HTML/CSS/JavaScript live iframe preview |
 | Bug Detective | Completed | Interactive broken-code check |
 | Responsive Arena | Completed | Viewport preset simulation |
 | BuildQuest | Completed | Project requirements and rubric |
 | SkillProof | Completed | Interactive knowledge check |
-| Projects and Competencies | Completed | Portfolio and evidence dashboard |
+| Projects and Competencies | Completed | Portfolio and evidence dashboard; custom projects and deletions use the signed-in learner's Supabase state once configured |
+| Supabase accounts and state | In progress | Email/password authentication and per-learner state integration are implemented; URL/public key are in ignored `.env`; apply `supabase/schema.sql` before live use |
 | Career Compass | Completed | Each role includes a job definition, core skills, and practical portfolio project ideas |
 | Tech Horizon | Completed | Clearly labeled future technology roadmap |
 | Developer Toolkit | Completed | Searchable shell and concise references |
@@ -55,6 +56,134 @@ Use these status labels consistently:
 - `Blocked`
 
 ## Recent Work
+
+### [2026-11-30] - Configure the Supabase project for login
+
+- **Request:** Use the provided Supabase project to try the SkillSync login.
+- **Work completed:** Saved the provided project URL and publishable key in a local `.env` file, added `.env` to `.gitignore`, and updated setup steps to use Node's `--env-file` option.
+- **Files changed:** `.env` (ignored local configuration), `.gitignore`, `README.md`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed `.env` is ignored by Git and the Supabase Auth endpoint responds with email sign-up enabled. No key is included in tracked source files.
+- **Remaining work:** Install Node.js, run `supabase/schema.sql` in the Supabase SQL Editor, and start the app for end-to-end testing.
+
+### [2026-11-30] - Clarify cross-device account use
+
+- **Request:** Make it clear that the same account can be used on PC and mobile.
+- **Work completed:** Clarified the sign-in screen and setup guide: learners use one Supabase account on both devices, and saved state is associated with that account.
+- **Files changed:** `index.html`, `README.md`, `PROJECT_PROGRESS.md`.
+- **Verification:** Existing sign-in/sign-up UI was browser-checked at 390px with no horizontal overflow. Cross-device sync cannot be live-tested until Supabase is configured.
+- **Remaining work:** Create/configure the Supabase project and run `supabase/schema.sql`.
+
+### [2026-11-30] - Connect SkillSync to Supabase
+
+- **Request:** Replace the local demo state store with a real Supabase database.
+- **Work completed:** Added a Supabase email/password sign-in and account-creation screen, per-user state loading/saving, optional import of the current browser's previous state, a public configuration endpoint, and an RLS-protected `learner_state` table schema. The service-role key is not used. Updated local setup and phone-access instructions.
+- **Files changed:** `server.mjs`, `js/supabase.js`, `js/state.js`, `js/main.js`, `js/features/theme.js`, `index.html`, `css/main.css`, `css/auth.css`, `supabase/schema.sql`, `README.md`, `PROJECT_PROGRESS.md`.
+- **Verification:** Changed JavaScript passed Node syntax checks; the server's Supabase configuration route, missing/privileged-key rejection, static hosting, removed legacy state route, and responsive sign-in/sign-up screen were checked. Live authentication/database testing is pending because no Supabase project URL/key has been configured.
+- **Remaining work:** Create/configure the Supabase project, run `supabase/schema.sql`, set `SUPABASE_URL` and `SUPABASE_ANON_KEY`, then verify sign-up, sign-in, account isolation, and saved progress.
+
+### [2026-11-30] - Open the demo on a phone over Wi-Fi
+
+- **Request:** Connect a phone to the PC-hosted SkillSync demo.
+- **Work completed:** Made the server bind address configurable with `HOST` while keeping localhost as the default. Added steps for binding to the PC's Wi-Fi IPv4 address and opening the same address on a phone connected to the same trusted network.
+- **Files changed:** `server.mjs`, `README.md`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed the documented address and command match the server's `HOST` setting. Runtime testing is pending because Node.js is not installed on this PC.
+- **Remaining work:** Start the server with the PC's current Wi-Fi IPv4 address and test from the phone; allow Node.js through Windows Firewall on Private networks only if prompted.
+
+### [2026-11-30] - Add a local demo backend
+
+- **Request:** Connect the working demo features to a small backend.
+- **Work completed:** Added a built-in Node.js HTTP server with validated `GET` and `PUT /api/state` endpoints and atomic JSON-file persistence. The app loads backend state before starting, migrates existing browser state into a fresh store, and reports load/save errors. The local demo supports one profile and has no accounts or multi-user separation.
+- **Files changed:** `server.mjs`, `js/state.js`, `js/main.js`, `index.html`, `css/main.css`, `.gitignore`, `README.md`, `PROJECT_PROGRESS.md`.
+- **Verification:** Checked API round-trip and invalid-state rejection, static hosting and data-file protection, persistence after restarting the server, first-run browser-state migration, and existing theme/project/lesson-progress workflows. `git diff --check` passes.
+- **Remaining work:** The later Supabase integration is tracked in the more recent entry above.
+
+### [2026-11-30] - Add project deletion controls
+
+- **Request:** Add a delete option for projects.
+- **Work completed:** Added a delete action to every project card and a confirmation dialog. Deletion works for both starter examples and custom projects, and is saved locally so removed projects stay removed after reload.
+- **Files changed:** `js/pages/growth.js`, `js/state.js`, `js/features/page-interactions.js`, `css/growth.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed canceling preserves a project, confirming removes starter and custom projects, and removals persist after reload. Verified mobile layout at 390px with no horizontal overflow or browser errors. `git diff --check` passes.
+- **Remaining work:** None.
+
+### [2026-11-30] - Add custom project creation
+
+- **Request:** Make the New Project button open a UI where learners can define their own portfolio projects.
+- **Work completed:** Added a responsive creation dialog for a project name, description, starting status, and optional technologies. New projects appear alongside the existing examples and persist in local storage.
+- **Files changed:** `js/pages/growth.js`, `js/state.js`, `js/features/page-interactions.js`, `css/growth.css`, `css/responsive.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Created a project with special characters and confirmed it renders as text, saves across reloads, and shows its selected status and technology tags. Verified required fields, cancel, Escape and backdrop dismissal, plus a 390px mobile layout without horizontal overflow or browser errors. `git diff --check` passes.
+- **Remaining work:** None.
+
+### [2026-11-30] - Remove the duplicate X from search
+
+- **Request:** Fix the duplicate close icons shown in the search modal.
+- **Work completed:** Disabled the browser-native search-field appearance and its cancel control so only SkillSync's modal close button remains.
+- **Files changed:** `css/search.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed the search still returns 15 results and its close button remains visible and functional at desktop and mobile widths; no browser page errors. `git diff --check` passes.
+- **Remaining work:** None.
+
+### [2026-11-30] - Style scrollbars across the site
+
+- **Request:** Apply a consistent design to all scrollbars.
+- **Work completed:** Added slim rounded blue scrollbar tracks and thumbs for the document and nested scrollable areas, with a lighter palette in light mode. The theme toggle now applies its state to the document root as well as the body so the main page scrollbar also changes colors.
+- **Files changed:** `css/main.css`, `css/navigation.css`, `js/features/theme.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** Browser confirmed dark/light scrollbar colors on the page and navigation, restored correctly when toggling themes, and showed no mobile horizontal overflow or browser script errors. `git diff --check` passes.
+- **Remaining work:** None for global scrollbar styling.
+
+### [2026-11-30] - Fix overlapping search results
+
+- **Request:** Fix the search bar bug shown in the supplied image.
+- **Work completed:** Restricted absolute positioning to the search modal's close button; result buttons now remain in normal document flow instead of stacking on top of each other.
+- **Files changed:** `css/search.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed 14 matching results stack without overlap at 1440px and 390px, with no horizontal overflow or browser script errors. `git diff --check` passes.
+- **Remaining work:** None for the search result layout fix.
+
+### [2026-11-30] - Remove sample notifications and search learning content
+
+- **Request:** Remove placeholder notifications and make search useful in Learning Modules.
+- **Work completed:** Removed the hard-coded bell and unread badge. Expanded the existing global search to find module titles and Module 01 lesson content, open matching modules/lessons, show a no-results message, and keep locked modules or lessons disabled until their prerequisites are complete.
+- **Files changed:** `index.html`, `js/features/search.js`, `js/main.js`, `css/pages/dashboard.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed the notification UI is gone; searched lesson content and navigated to Lesson 09 after unlocking it; confirmed Lesson 09 and Module 02 remain locked before prerequisites; tested module-result navigation and no-match feedback at 390px with no overflow or browser script errors. `git diff --check` passes.
+- **Remaining work:** None for notification cleanup and module-aware search.
+
+### [2026-11-30] - Match the sidebar icons to the supplied reference
+
+- **Request:** Replace the current navigation icons with the supplied home, open-book, briefcase, and rocket icons.
+- **Work completed:** Replaced the four sidebar symbols with inline SVG icons, styled them to follow the current theme, and kept the active Dashboard icon white for contrast.
+- **Files changed:** `index.html`, `css/pages/dashboard.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Browser confirmed all four icons render with their intended labels in light and dark themes. Checked 390px viewport with no horizontal overflow and no browser script errors; `git diff --check` passes.
+- **Remaining work:** None for the sidebar icon update.
+
+### [2026-11-30] - Keep the dashboard date current
+
+- **Request:** Make the date on the landing/dashboard page stay current while the page is open.
+- **Work completed:** Marked the displayed date with a semantic `<time>` element and refresh it once per minute when the calendar date changes. The display retains its existing appearance and local-date formatting.
+- **Files changed:** `js/pages/dashboard.js`, `js/main.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** Used the browser clock to simulate crossing midnight; the date changed from Monday, November 30 to Tuesday, December 1 with the matching ISO date. No browser script errors; `git diff --check` passes.
+- **Remaining work:** None for the dashboard date.
+
+### [2026-11-30] - Show lock icons on locked modules
+
+- **Request:** Add a lock icon to modules that are locked.
+- **Work completed:** Added an accessible inline lock icon to locked module cards and connected its visibility to the existing module unlock state. Module 01 remains unmarked; Modules 02–08 show the icon until Module 01 is complete.
+- **Files changed:** `js/pages/learning.js`, `js/features/page-interactions.js`, `css/learning.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Browser confirmed seven icons appear while Modules 02–08 are locked, all disappear when the simulated completion state unlocks those modules, and icons return after restoring the reset state. At 390px there was no horizontal overflow and no browser script errors; `git diff --check` passes.
+- **Remaining work:** None for locked-module icons.
+
+### [2026-11-30] - Reset SkillSync progress to zero
+
+- **Request:** Clear saved progress across projects, lessons, modules, and related progress views while keeping tracking available.
+- **Work completed:** Reset saved XP, lesson completion, read/quiz states, and project name in the current browser. Updated default/demo progress for modules, SkillPath, project and competency cards to start at zero; cleared the pre-checked dashboard task. Theme preference remains intact.
+- **Files changed:** `js/state.js`, `js/data/learning-modules.js`, `js/pages/dashboard.js`, `js/pages/growth.js`, `js/pages/learning.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** Browser confirmed zero dashboard metrics, unchecked focus tasks, zero module/SkillPath/project/competency indicators, Lesson 01 still gated behind reading and quiz, and later modules still locked. Saved state contains empty progress arrays and zero XP; no browser script errors; `git diff --check` passes.
+- **Remaining work:** None for resetting progress in this browser.
+
+### [2026-11-30] - Require Lesson 01 reading and quiz before unlocking Lesson 02
+
+- **Request:** Require learners to mark Lesson 01 as read and answer its questions before continuing.
+- **Work completed:** Added a read confirmation followed by a three-question multiple-choice check. Lesson 01 is complete only after both steps and all correct answers; saved state keeps Lesson 02 unlocked after reload. The other Module 01 lessons remain directly completable, and later modules still require all 10 lessons.
+- **Files changed:** `js/data/module-01-lessons.js`, `js/pages/learning.js`, `js/features/page-interactions.js`, `css/pages/learning-details.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Browser-tested disabled quiz/Next controls before reading, retry after incorrect answers, successful unlock and 10% progress, persisted completion after reload, Modules 02–08 still locked, and a 390px viewport without horizontal overflow. No browser errors; `git diff --check` passes.
+- **Remaining work:** None for the Lesson 01 read-and-quiz gate.
 
 ### [2026-11-30] - Added the Module 01 foundations curriculum
 
@@ -98,6 +227,38 @@ Use these status labels consistently:
 - **Files changed:** `index.html`, `js/pages/learning.js`, `assets/interactive/lesson-analogies/index.html`, `assets/interactive/browser-request/index.html`, `PROJECT_PROGRESS.md`.
 - **Verification:** The Lesson 3 canvas rendered about 716 ms after selection in the integrated browser; the three CDN modules began loading together. Lesson 1's full animation still reached Replay, with no browser errors and no horizontal overflow at 320px.
 - **Remaining work:** Network speed and first-time CDN access can still affect the initial load.
+
+### [2026-11-30] - Hide the 3D rotation hint after interaction
+
+- **Request:** Hide the “Drag to rotate” hint when the user interacts with the model.
+- **Work completed:** Both 3D viewers now fade out the hint on the first OrbitControls interaction.
+- **Files changed:** `assets/interactive/lesson-analogies/index.html`, `assets/interactive/browser-request/index.html`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed the hint is visible initially and receives its hidden state when orbit controls start; `git diff --check` passes.
+- **Remaining work:** None.
+
+### [2026-11-30] - Gate later modules behind Module 01 completion
+
+- **Request:** Lock other learning modules until Module 01 progress is complete.
+- **Work completed:** Modules 02–08 now show a locked status and cannot expand until all 10 Module 01 lessons are marked complete. Their access updates from saved lesson progress and relocks if any completion is removed.
+- **Files changed:** `js/pages/learning.js`, `js/features/page-interactions.js`, `css/pages/learning-details.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed later modules stay closed at 0%, unlock at 100%, and lock again at 90%; no browser page errors. `git diff --check` passes.
+- **Remaining work:** None.
+
+### [2026-11-30] - Gate Module 01 lessons behind Lesson 01 completion
+
+- **Request:** Lock the remaining Module 01 lessons until Lesson 01 is finished.
+- **Work completed:** Lessons 02–10 and the Lesson 01 “Next lesson” control remain locked until Lesson 01 is marked complete. Saved progress unlocks them on return or reload; Module 02–08 gating still requires all 10 lessons.
+- **Files changed:** `js/features/page-interactions.js`, `css/pages/learning-details.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed the lesson links and Next control are disabled initially, unlock immediately after Lesson 01 completion, remain unlocked after reload, and Module 02 stays locked. No browser errors; `git diff --check` passes.
+- **Remaining work:** None.
+
+### [2026-11-30] - Connect dashboard progress to completed lessons
+
+- **Request:** Make the learning progress indicators work.
+- **Work completed:** Replaced hard-coded progress values with saved Module 01 data: the progress ring and lesson count, completed final project, practiced objectives, estimated lesson time, and per-lesson chart markers all update when lessons are marked complete.
+- **Files changed:** `js/pages/dashboard.js`, `js/features/page-interactions.js`, `css/pages/dashboard.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed 0% initially, 10% and 15 minutes after Lesson 01, and 100%, 10 lessons, one project, 35 objectives, and 3h 12m after all lessons. Reload preserved the values; 390px layout had no horizontal overflow and browser page errors were absent. `git diff --check` passes.
+- **Remaining work:** None for Module 01 dashboard progress.
 
 ### [2026-11-30] - Improved checked task visibility in light mode
 
@@ -249,9 +410,11 @@ Record the important folders and files. Keep this section aligned with the actua
 ```text
 project-root/
 ├── index.html
+├── server.mjs
 ├── README.md
 ├── PROJECT_RULES.md
 ├── PROJECT_PROGRESS.md
+├── .gitignore
 ├── assets/
 │   └── images/
 │       └── logo.svg
@@ -268,38 +431,42 @@ project-root/
 │   ├── landing.css
 │   ├── theme.css
 │   ├── responsive.css
+│   ├── auth.css
 │   └── pages/
 │       ├── dashboard.css
 │       ├── learning-details.css
 │       └── career-details.css
-└── js/
-    ├── main.js
-    ├── router.js
-    ├── state.js
-    ├── data/
-    │   ├── learning-modules.js
-    │   ├── module-01-lessons.js
-    │   └── career-roles.js
-    ├── features/
-    │   ├── page-interactions.js
-    │   ├── search.js
-    │   └── theme.js
-    └── pages/
-        ├── index.js
-        ├── dashboard.js
-        ├── learning.js
-        ├── practice.js
-        ├── career.js
-        ├── growth.js
-        └── future.js
+├── js/
+│   ├── main.js
+│   ├── router.js
+│   ├── state.js
+│   ├── supabase.js
+│   ├── data/
+│   │   ├── learning-modules.js
+│   │   ├── module-01-lessons.js
+│   │   └── career-roles.js
+│   ├── features/
+│   │   ├── page-interactions.js
+│   │   ├── search.js
+│   │   └── theme.js
+│   └── pages/
+│       ├── index.js
+│       ├── dashboard.js
+│       ├── learning.js
+│       ├── practice.js
+│       ├── career.js
+│       ├── growth.js
+│       └── future.js
+└── supabase/
+    └── schema.sql
 ```
 
 ## Next Steps
 
 List only agreed-upon tasks or requirements that have not been completed.
 
-1. Expand the remaining seven learning modules with complete lesson content and knowledge checks.
-2. Add persistent learner accounts or a complete browser-based data model if account access is required.
+1. Run `supabase/schema.sql`, start the app with `node --env-file=.env server.mjs`, and verify sign-up, per-account data isolation, and saved progress.
+2. Expand the remaining seven learning modules with complete lesson content and knowledge checks.
 3. Expand practical assessments and portfolio submission workflows.
 
 ## Important Decisions
@@ -314,7 +481,9 @@ Record project decisions the user has explicitly made, such as:
 Do not turn suggestions into decisions unless the user approves them.
 
 - Use browser-native ES modules; no bundler or package manager is required.
-- Run the site through a local HTTP server because module imports are not supported when opening `index.html` directly as a `file://` URL.
+- Run the site through `server.mjs` because module imports and runtime Supabase configuration require an HTTP server.
+- Use Supabase email/password authentication and row-level security so each learner can access only their own state row.
+- Only the public Supabase publishable/anon key may be exposed to the browser. Never use the `service_role` key in this app.
 
 ---
 
@@ -322,9 +491,18 @@ Do not turn suggestions into decisions unless the user approves them.
 
 | Date | Summary |
 |---|---|
+| 2026-11-30 | Added Supabase Auth, per-learner state persistence, and an RLS-protected database schema; live project configuration remains pending. |
+| 2026-11-30 | Added a local Node.js demo API for lesson, project, and theme state with JSON persistence and one-time localStorage migration. |
+| 2026-11-30 | Added confirmation-based deletion for starter and custom projects, with saved removal state. |
+| 2026-11-30 | Added a responsive project-creation dialog and local persistence for custom portfolio projects. |
+| 2026-11-30 | Removed the duplicate native clear X from the search input while keeping the modal close button functional. |
 | 2026-11-30 | Added a single-file Three.js browser-request simulation below the Module 01 Lesson 1 cafe analogy. |
 | 2026-11-30 | Added nine lesson-specific, responsive Three.js analogies for Module 01 Lessons 02–10. |
 | 2026-11-30 | Preloaded Three.js modules and started 3D viewers as soon as lessons open to reduce perceived load time. |
+| 2026-11-30 | Added a fade-out for the 3D rotation hint after the first model interaction. |
+| 2026-11-30 | Locked Modules 02–08 until every Module 01 lesson is completed. |
+| 2026-11-30 | Locked Module 01 Lessons 02–10 until Lesson 01 is completed. |
+| 2026-11-30 | Connected dashboard progress metrics and lesson markers to saved Module 01 completion. |
 | 2026-11-30 | Integrated the 10-lesson Web Development Foundations curriculum with lesson navigation and saved completion progress. |
 | 2026-11-30 | Expanded dashboard progress stats into more of the panel width. |
 | 2026-11-30 | Fixed the laptop display's inner geometry so it aligns with the bezel. |
