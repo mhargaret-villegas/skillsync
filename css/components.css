@@ -1,0 +1,78 @@
+﻿/* ---------- Glass cards and panels ---------- */
+.content {
+  padding: 28px 34px 50px;
+  max-width: 1500px;
+  margin: auto;
+}
+
+.hero-grid, .dashboard-grid { display: grid; gap: 16px; }
+.hero-grid { grid-template-columns: minmax(0, 1.35fr) minmax(300px, .65fr); }
+
+.glass, .search-box {
+  /* Semi-transparent white layer visible over the background. */
+  background: rgba(255, 255, 255, 0.12);
+  /* 1px light edge makes the glass panel legible. */
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius);
+  /* Soft depth separates panels from the colorful background. */
+  box-shadow: var(--glass-shadow);
+  /* Backdrop blur + WebKit fallback for Safari. */
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+.glass:hover { border-color: rgba(255, 255, 255, 0.38); }
+
+.welcome { padding: 26px 28px; min-height: 220px; position: relative; overflow: hidden; }
+.welcome:after {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  right: -70px;
+  bottom: -130px;
+}
+
+.eyebrow { color: #b9c4ff; font-size: 10px; text-transform: uppercase; font-weight: 800; letter-spacing: 1.8px; }
+.welcome h1, .page-title h1 { font-family: Manrope, sans-serif; font-size: 28px; margin: 10px 0 8px; }
+.welcome h1 span { color: #c3caff; }
+.welcome p { color: var(--muted); font-size: 13px; line-height: 1.7; max-width: 590px; }
+
+.continue-card { padding: 22px; }
+.continue-card h3 { margin: 8px 0 12px; font-size: 14px; }
+.progress-track { height: 6px; border-radius: 20px; background: rgba(255, 255, 255, 0.11); overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg, #7f8fff, #62dcff); box-shadow: 0 0 12px rgba(98, 220, 255, 0.42); }
+.continue-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 10px; margin: 10px 0 16px; }
+
+.stats-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin: 16px 0; }
+.stat-card { padding: 16px; border-radius: 16px; }
+.stat-card span { font-size: 9px; color: var(--muted); text-transform: uppercase; }
+.stat-card strong { display: block; font-family: Manrope, sans-serif; font-size: 20px; margin: 7px 0 3px; }
+.stat-card small { color: var(--success); font-size: 9px; }
+
+.dashboard-grid { grid-template-columns: 1.35fr .65fr; }
+.section-card { padding: 20px; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.section-heading h2 { font-size: 14px; margin: 0; }
+.section-heading button { border: 0; background: transparent; color: #bac3ff; font-size: 10px; cursor: pointer; }
+
+.activity-item { display: flex; align-items: center; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+.activity-item:last-child { border: 0; }
+.activity-icon { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.10); display: grid; place-items: center; margin-right: 11px; color: #c5cbff; }
+.activity-item div:nth-child(2) { flex: 1; }
+.activity-item strong { display: block; font-size: 11px; }
+.activity-item small { color: var(--muted); font-size: 9px; }
+.activity-item time { font-size: 9px; color: var(--muted); }
+
+.mission { padding: 20px; background: rgba(255, 255, 255, 0.15); }
+.mission-code { margin: 14px 0; padding: 12px; border-radius: 12px; background: rgba(9, 10, 35, 0.52); border: 1px solid var(--glass-border); font-family: "JetBrains Mono", monospace; font-size: 10px; color: #dfe5ff; }
+
+.page-title { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; }
+.page-title h1 { margin: 4px 0; }
+.page-title p { margin: 0; color: var(--muted); font-size: 12px; }
+.filter-row { display: flex; gap: 8px; }
+.filter-chip { border-radius: 20px; padding: 8px 12px; font-size: 10px; cursor: pointer; }
+.filter-chip.active { background: var(--glass-bg-strong); color: #fff; border-color: rgba(255,255,255,.46); }
+

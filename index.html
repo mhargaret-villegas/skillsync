@@ -3,45 +3,69 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080b1d">
-  <title>SkillSync — Interactive Web Development Training Studio</title>
+  <meta name="theme-color" content="#06132e">
+  <title>SkillSync — Your Learning Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <div id="app">
     <aside class="sidebar" id="sidebar">
       <button class="brand" data-route="dashboard" aria-label="Go to dashboard">
-        <span class="brand-mark">S<span>S</span></span><span class="brand-name">SkillSync</span>
+        <img class="brand-mark" src="assets/images/logo.svg" alt="" aria-hidden="true"><span class="brand-name">Skill<span>Sync</span></span>
       </button>
       <nav class="nav-list" aria-label="Primary navigation">
         <button class="nav-item active" data-route="dashboard"><span>⌂</span><b>Dashboard</b></button>
-        <button class="nav-item" data-route="skillpath"><span>⌁</span><b>SkillPath</b></button>
-        <button class="nav-item" data-route="modules"><span>▤</span><b>Learning Modules</b></button>
-        <p class="nav-label">Practice Studio</p>
-        <button class="nav-item" data-route="codelab"><span>&lt;/&gt;</span><b>CodeLab</b></button>
-        <button class="nav-item" data-route="bugs"><span>⌕</span><b>Bug Detective</b></button>
-        <button class="nav-item" data-route="arena"><span>◫</span><b>Responsive Arena</b></button>
-        <button class="nav-item" data-route="build"><span>◇</span><b>BuildQuest</b></button>
-        <button class="nav-item" data-route="proof"><span>✓</span><b>SkillProof</b></button>
-        <p class="nav-label">Growth</p>
-        <button class="nav-item" data-route="projects"><span>▱</span><b>My Projects</b></button>
-        <button class="nav-item" data-route="competencies"><span>◉</span><b>My Competencies</b></button>
-        <button class="nav-item" data-route="career"><span>◎</span><b>Career Compass</b></button>
-        <button class="nav-item" data-route="horizon"><span>✦</span><b>Tech Horizon</b></button>
-        <button class="nav-item" data-route="toolkit"><span>⌘</span><b>Developer Toolkit</b></button>
+        <details class="nav-group">
+          <summary><span>▣</span><b>Learning Hub</b><span class="nav-chevron">⌄</span></summary>
+          <div class="nav-sublist">
+            <button class="nav-subitem" data-route="modules">Learning Modules</button>
+          </div>
+        </details>
+        <details class="nav-group">
+          <summary><span>▱</span><b>Career Explorer</b><span class="nav-chevron">⌄</span></summary>
+          <div class="nav-sublist">
+            <button class="nav-subitem" data-route="career">Career Compass</button>
+            <button class="nav-subitem" data-route="projects">My Projects</button>
+            <button class="nav-subitem" data-route="competencies">My Competencies</button>
+          </div>
+        </details>
+        <details class="nav-group">
+          <summary><span>✦</span><b>Future Expansions</b><span class="nav-chevron">⌄</span></summary>
+          <div class="nav-sublist">
+            <button class="nav-subitem" data-route="horizon">Tech Horizon</button>
+            <button class="nav-subitem" data-route="toolkit">Developer Toolkit</button>
+          </div>
+        </details>
       </nav>
-      <div class="sidebar-profile"><div class="avatar">AM</div><div><strong>Alex Morgan</strong><small>Frontend Explorer</small></div><button aria-label="Profile settings">⋯</button></div>
+      <button class="sidebar-promo" type="button" data-route="skillpath">
+        <span class="promo-icon" aria-hidden="true">🚀</span>
+        <strong>Level Up Your Skills</strong>
+        <small>Unlock new opportunities!</small>
+        <span class="promo-link">Explore More <b aria-hidden="true">→</b></span>
+      </button>
     </aside>
+    <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close navigation"></button>
 
     <main class="main-shell">
       <header class="topbar">
         <button class="menu-button" id="menuButton" aria-label="Toggle navigation">☰</button>
-        <div class="breadcrumbs"><span id="sectionLabel">Workspace</span><b>/</b><strong id="pageLabel">Dashboard</strong></div>
-        <div class="top-actions"><button class="icon-button" id="searchButton" aria-label="Search">⌕</button><button class="icon-button" id="themeButton" aria-label="Toggle theme">☼</button><button class="xp-button"><span>◆</span> <b id="xpValue">340</b> XP</button></div>
+        <button class="search-trigger" id="searchButton" aria-label="Search skills, topics, or career paths">
+          <span class="search-glyph" aria-hidden="true"></span>
+          <span>Search skills, topics, or career paths...</span>
+          <kbd>Ctrl + K</kbd>
+        </button>
+        <div class="top-actions">
+          <button class="icon-button notification-button" aria-label="Notifications, 3 unread">
+            <svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+            <span class="notification-count">3</span>
+          </button>
+          <button class="icon-button" id="themeButton" aria-label="Toggle light theme">☼</button>
+          <div class="top-profile"><div class="avatar">AM</div><span>Alex</span><span class="profile-chevron" aria-hidden="true">⌄</span></div>
+        </div>
       </header>
       <div id="mainContent" class="content"></div>
     </main>
@@ -49,6 +73,6 @@
   <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search SkillSync">
     <div class="search-box"><input id="searchInput" type="search" placeholder="Search lessons, tools, projects..."><button id="closeSearch">×</button><div id="searchResults"></div></div>
   </div>
-  <script src="script.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -20,12 +20,12 @@
 - **Project name:** SkillSync
 - **Project purpose:** Interactive, competency-based web development training studio
 - **Main technologies:** HTML5, CSS3, vanilla JavaScript
-- **Current status:** In progress — complete first implementation created
-- **Last updated:** 2026-11-29
+- **Current status:** In progress — responsive dashboard and learning features implemented; project structure refactor completed and browser-verified
+- **Last updated:** 2026-11-30
 
 ## Current Status
 
-- **Working features:** Responsive glassmorphism shell, landing page, dashboard, navigation, SkillPath, learning modules, CodeLab preview, Bug Detective, viewport simulator, BuildQuest, SkillProof, projects, competencies, career compass, tech horizon, and developer toolkit
+- **Working features:** Responsive blue-silver dashboard and navigation, landing page, SkillPath, learning modules, CodeLab preview, Bug Detective, viewport simulator, BuildQuest, SkillProof, projects, competencies, career compass, tech horizon, and developer toolkit
 - **Partially working features:** Some interactions use representative challenges and sample progress; full curriculum content remains to be expanded
 - **Features not started:** Server-side accounts, database persistence, and the future curriculum tracks
 
@@ -34,16 +34,16 @@
 | Feature | Status | Notes |
 |---|---|---|
 | Landing page | Completed | Glassmorphism hero and platform introduction |
-| Dashboard | Completed | Overview, activity, mission and XP UI |
+| Dashboard | Completed | Blue-silver learning overview, progress metrics, daily focus, and responsive layout |
 | SkillPath | Completed | Visual progression with module states |
-| Learning Modules | Completed | Eight curriculum modules represented |
+| Learning Modules | Completed | Eight modules include a beginner-friendly definition, real-life analogy, and illustrated analogy |
 | CodeLab | Completed | Functional HTML/CSS/JavaScript live iframe preview |
 | Bug Detective | Completed | Interactive broken-code check |
 | Responsive Arena | Completed | Viewport preset simulation |
 | BuildQuest | Completed | Project requirements and rubric |
 | SkillProof | Completed | Interactive knowledge check |
 | Projects and Competencies | Completed | Portfolio and evidence dashboard |
-| Career Compass | Completed | Honest entry-level and related pathway mapping |
+| Career Compass | Completed | Each role includes a job definition, core skills, and practical portfolio project ideas |
 | Tech Horizon | Completed | Clearly labeled future technology roadmap |
 | Developer Toolkit | Completed | Searchable shell and concise references |
 
@@ -55,6 +55,123 @@ Use these status labels consistently:
 - `Blocked`
 
 ## Recent Work
+
+### [2026-11-30] - Improved checked task visibility in light mode
+
+- **Request:** Make the checkmark in “Today's Learning Focus” visible in light mode.
+- **Work completed:** Limited the white checkbox background to unchecked tasks and used a darker blue fill for checked tasks so the white checkmark contrasts clearly.
+- **Files changed:** `css/pages/dashboard.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed in light mode that the checked box uses a blue fill and the white checkmark is visible; `git diff --check` passes.
+- **Remaining work:** None.
+
+### [2026-11-30] - Enlarged the progress chart in the panel
+
+- **Request:** Make the rising-bars graphic fill more of the space at the bottom of “Your Learning Progress”.
+- **Work completed:** Restored the chart's reserved right-side area, enlarged the bars, and aligned their baseline with the panel's bottom-right corner so no empty wedge remains beneath them.
+- **Files changed:** `css/pages/dashboard.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed the bars fill the lower-right corner at 1440px and remain hidden at 390px without horizontal overflow; `git diff --check` passes.
+- **Remaining work:** None.
+
+### [2026-11-30] - Expanded the learning progress stats
+
+- **Request:** Make the stats in “Your Learning Progress” use more of the panel space.
+- **Work completed:** Temporarily reduced the desktop-only space reserved for the decorative chart; this was superseded after the user clarified they meant the chart graphic.
+- **Files changed:** `css/pages/dashboard.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed the stat cards expand to about 200px wide at 1440px and remain responsive without horizontal overflow at 390px; `git diff --check` passes.
+- **Remaining work:** None.
+
+### [2026-11-30] - Corrected laptop hero screen geometry
+
+- **Request:** Fix the laptop hero screen's shape and alignment.
+- **Work completed:** Adjusted the inner display path so the screen fits within the bezel and its lower edge aligns with the laptop frame.
+- **Files changed:** `js/pages/dashboard.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** Visually confirmed the screen stays within its bezel and the laptop logo remains centered at 1440px and 390px viewport widths; `git diff --check` passes.
+- **Remaining work:** None.
+
+### [2026-11-30] - Added the logo to the dashboard laptop
+
+- **Request:** Put the SkillSync logo on the laptop hero.
+- **Work completed:** Replaced the decorative letter on the laptop screen with the existing logo SVG asset.
+- **Files changed:** `js/pages/dashboard.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed the logo asset loads centered on the laptop screen in the browser; `git diff --check` passes.
+- **Remaining work:** None.
+
+### [2026-11-30] - Improved light-mode font contrast
+
+- **Request:** Fix font colors in light mode.
+- **Work completed:** Lightened glass cards and updated dark-theme text overrides for readable light-mode text across learning, career, and practice pages. Improved dashboard focus labels, search controls, navigation, and editor text while preserving intentionally dark areas such as the hero and code preview.
+- **Files changed:** `css/theme.css`, `css/pages/dashboard.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Checked dashboard, Learning Modules, Career Compass, CodeLab, and search in light mode. Verified no horizontal overflow at 320px, 390px, 768px, and 1440px and no browser page errors.
+- **Remaining work:** None.
+
+### [2026-11-30] - Replaced the navigation mark with the supplied logo
+
+- **Request:** Replace the existing logo mark with the provided `logo.svg`.
+- **Work completed:** Copied the SVG unchanged to `assets/images/logo.svg`, used it in the navigation brand button, and updated the logo styles for a responsive, correctly sized image.
+- **Files created:** `assets/images/logo.svg`.
+- **Files modified:** `index.html`, `css/navigation.css`, `css/pages/dashboard.css`, `README.md`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed the copied file's SHA-256 matches the supplied source. The browser loaded it in both themes at 320px, 375px, 768px, and 1440px with no failed requests, page errors, or horizontal overflow; the brand button's accessible name remains intact.
+- **Remaining work:** None.
+
+### [2026-11-30] - Repositioned the responsive dashboard computer
+
+- **Request:** Fix the computer illustration's position and make it responsive.
+- **Work completed:** Repositioned the laptop on the right on larger screens, moved it below the hero copy on smaller screens, removed the SVG's unused margins, and constrained it to the available art area to prevent clipping.
+- **Files changed:** `css/pages/dashboard.css`, `js/pages/dashboard.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** Checked widths 320px, 375px, 390px, 560px, 760px, 761px, 1024px, and 1440px. The computer remained within the hero and clear of the text, with no page-level horizontal overflow or browser errors.
+- **Remaining work:** None.
+
+### [2026-11-30] - Added metallic silver to the logo mark
+
+- **Request:** Make the logo's pale section metallic silver and keep it distinct from the background.
+- **Work completed:** Replaced the pale section of the logo's “S” gradient with alternating steel and silver highlights, then added a dark outline and shadow for separation on the light sidebar. Darkened the cyan wordmark accent in light mode for clearer contrast.
+- **Files changed:** `css/pages/dashboard.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Browser inspection confirmed the silver gradient, outline, and shadow in light mode; the dark-mode cyan accent remains unchanged. No browser page errors.
+- **Remaining work:** None.
+
+### [2026-11-30] - Improved logo contrast in light mode
+
+- **Request:** Make the white part of the logo silver-colored so it remains visible in light mode.
+- **Work completed:** Changed the primary `Skill` wordmark color to a cool silver-gray in light mode while preserving its existing dark-mode color and cyan accent.
+- **Files changed:** `css/pages/dashboard.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Browser-computed styles confirmed the wordmark stays light in dark mode and switches to silver-gray in light mode; the cyan accent remains unchanged.
+- **Remaining work:** None.
+
+### [2026-11-30] - Reorganized project into native modules
+
+- **Request:** Separate the page structure, styles, and JavaScript into maintainable files while preserving the existing interface and interactions.
+- **Work completed:** Split the stylesheet into ordered CSS modules and JavaScript into bootstrap, routing, state, page-template, data, and feature modules. Updated the HTML entry point to load the CSS import entry and browser-native ES module. Added local-server setup and structure guidance to the README.
+- **Files created:** `css/main.css`, `css/base.css`, `css/navigation.css`, `css/controls.css`, `css/components.css`, `css/learning.css`, `css/practice.css`, `css/growth.css`, `css/search.css`, `css/landing.css`, `css/theme.css`, `css/responsive.css`, `css/pages/dashboard.css`, `css/pages/learning-details.css`, `css/pages/career-details.css`, `js/main.js`, `js/router.js`, `js/state.js`, `js/data/learning-modules.js`, `js/data/career-roles.js`, `js/pages/dashboard.js`, `js/pages/learning.js`, `js/pages/practice.js`, `js/pages/career.js`, `js/pages/growth.js`, `js/pages/future.js`, `js/pages/index.js`, `js/features/page-interactions.js`, `js/features/search.js`, `js/features/theme.js`.
+- **Files moved or renamed:** None; code was redistributed into new focused modules.
+- **Files modified:** `index.html`, `README.md`, `PROJECT_PROGRESS.md`.
+- **Files removed:** `styles.css`, `script.js` after the modular app passed verification.
+- **Refactoring completed:** Preserved the original CSS exactly across its split files and kept the existing client-side routes, interactions, and data. No package manager, dependencies, or build step were added.
+- **Verification:** Confirmed all CSS and JavaScript imports resolve; every route rendered; all eight learning modules and six career roles displayed their required content; tested search, theme switching, mobile navigation, CodeLab preview, and Bug Detective. Checked 320px, 375px, 768px, and 1280px widths with no horizontal overflow. The final clean browser run had no page errors.
+- **Remaining work:** None for the structure refactor. The app remains client-side and should be opened through a local HTTP server; README documents this.
+
+### [2026-11-30] - Removed Practice Studio from navigation
+
+- **Request:** Remove the Practice Studio group from the navigation menu.
+- **Work completed:** Removed the Practice Studio group from the sidebar. The existing practice routes and features remain in the application.
+- **Files changed:** `index.html`, `PROJECT_PROGRESS.md`.
+- **Verification:** Browser confirmed Practice Studio is absent; Learning Hub, Career Explorer, and Future Expansions remain.
+- **Remaining work:** None.
+
+### [2026-11-30] - Expanded Learning Hub lessons and Career Compass
+
+- **Request:** Keep only Learning Modules under Learning Hub, add beginner-friendly explanations and analogies for each module, and provide role details and portfolio ideas in Career Compass.
+- **Work completed:** Learning Hub now contains only Learning Modules; existing practice tools remain available in a separate Practice Studio group. Added expandable lesson explanations and analogy diagrams to all eight modules. Added a concise job definition, core skills, and three project ideas to each of the six Career Compass roles.
+- **Files changed:** `index.html`, `script.js`, `styles.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Browser checks confirmed one Learning Hub item, all eight modules expose a definition, analogy, and illustration, and all six roles show the required sections. Checked mobile layout at 375px with no horizontal overflow. `git diff --check` passed.
+- **Remaining work:** None for this request. Full curriculum lesson content remains a separate planned task.
+
+### [2026-11-30] - Redesigned the SkillSync dashboard
+
+- **Request:** Align the website with the supplied blue-silver learning dashboard reference and make it responsive across devices.
+- **Work completed:** Reworked the dashboard, grouped the existing feature navigation, added responsive mobile navigation and search, and preserved the theme toggle and learning routes. Added a CSS/SVG hero illustration and focus/progress panels without adding external assets or dependencies.
+- **Files changed:** `index.html`, `styles.css`, `script.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** Opened the page in the integrated browser; checked widths 320, 375, 768, 1024, and 1440 with no horizontal overflow; verified mobile menu open/close, CodeLab and Learning Modules navigation, Ctrl+K career search, and theme switching. JavaScript command-line syntax check was unavailable because Node.js is not installed.
+- **Remaining work:** None for this request.
 
 ### [2026-11-29] - Built the SkillSync interactive platform
 
@@ -89,11 +206,48 @@ Record the important folders and files. Keep this section aligned with the actua
 ```text
 project-root/
 ├── index.html
-├── styles.css
-├── script.js
+├── README.md
 ├── PROJECT_RULES.md
 ├── PROJECT_PROGRESS.md
-└── README.md
+├── assets/
+│   └── images/
+│       └── logo.svg
+├── css/
+│   ├── main.css
+│   ├── base.css
+│   ├── navigation.css
+│   ├── controls.css
+│   ├── components.css
+│   ├── learning.css
+│   ├── practice.css
+│   ├── growth.css
+│   ├── search.css
+│   ├── landing.css
+│   ├── theme.css
+│   ├── responsive.css
+│   └── pages/
+│       ├── dashboard.css
+│       ├── learning-details.css
+│       └── career-details.css
+└── js/
+    ├── main.js
+    ├── router.js
+    ├── state.js
+    ├── data/
+    │   ├── learning-modules.js
+    │   └── career-roles.js
+    ├── features/
+    │   ├── page-interactions.js
+    │   ├── search.js
+    │   └── theme.js
+    └── pages/
+        ├── index.js
+        ├── dashboard.js
+        ├── learning.js
+        ├── practice.js
+        ├── career.js
+        ├── growth.js
+        └── future.js
 ```
 
 ## Next Steps
@@ -115,10 +269,24 @@ Record project decisions the user has explicitly made, such as:
 
 Do not turn suggestions into decisions unless the user approves them.
 
+- Use browser-native ES modules; no bundler or package manager is required.
+- Run the site through a local HTTP server because module imports are not supported when opening `index.html` directly as a `file://` URL.
+
 ---
 
 ## Change Log
 
 | Date | Summary |
 |---|---|
+| 2026-11-30 | Expanded dashboard progress stats into more of the panel width. |
+| 2026-11-30 | Fixed the laptop display's inner geometry so it aligns with the bezel. |
+| 2026-11-30 | Replaced the laptop screen's decorative letter with the SkillSync logo. |
+| 2026-11-30 | Improved light-mode text contrast across dashboard and content pages. |
+| 2026-11-30 | Replaced the navigation logo mark with the supplied SVG asset. |
+| 2026-11-30 | Repositioned the laptop illustration and verified its fit from phone through desktop widths. |
+| 2026-11-30 | Updated the logo mark with metallic silver shading and stronger separation from the light background. |
+| 2026-11-30 | Adjusted the logo wordmark to silver-gray in light mode while preserving its dark-mode appearance. |
+| 2026-11-30 | Split the monolithic CSS and JavaScript into focused modules, connected the new entry points, and verified the app locally. |
+| 2026-11-30 | Removed the Practice Studio group from the sidebar navigation. |
+| 2026-11-30 | Redesigned the dashboard to match the blue-silver reference and verified responsive behavior. |
 | Not yet documented | Progress tracking file created. |

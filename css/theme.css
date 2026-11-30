@@ -1,0 +1,60 @@
+﻿/* ---------- Subtle light theme: existing theme toggle remains intact. ---------- */
+body.light {
+  --bg: #edf1ff;
+  --text: #171a35;
+  --muted: #52647f;
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg-strong: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(76, 112, 154, 0.25);
+  background-color: #dde5ff;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(134, 120, 255, 0.42), transparent 24%),
+    radial-gradient(circle at 84% 14%, rgba(255, 145, 202, 0.34), transparent 25%),
+    radial-gradient(circle at 72% 82%, rgba(86, 209, 220, 0.35), transparent 24%),
+    linear-gradient(135deg, #eef2ff 0%, #e8e4ff 48%, #dcf5ff 100%);
+}
+
+body.light .glass {
+  color: #172e4d;
+  border-color: rgba(76, 112, 154, 0.25);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(226, 239, 255, 0.96));
+  box-shadow: 0 10px 24px rgba(50, 85, 130, 0.14), inset 0 1px rgba(255, 255, 255, 0.85);
+}
+body.light .glass:hover { border-color: rgba(50, 103, 163, 0.42); }
+
+body.light .sidebar,
+body.light .topbar,
+body.light .search-box {
+  background: rgba(246, 248, 255, 0.72);
+}
+
+body.light .nav-item { color: #606781; }
+body.light .nav-item:hover,
+body.light .nav-item.active { color: #171a35; }
+body.light .eyebrow { color: #6673ba; }
+body.light .mission-code,
+body.light .bug-editor,
+body.light .code-editors textarea,
+body.light .viewport-shell {
+  color: #17365b;
+  background: rgba(34, 38, 91, 0.08);
+}
+body.light .control-group select,
+body.light .control-group input,
+body.light .quiz-option { color: #171a35; }
+body.light .control-group select option { color: #171a35; background: #f7faff; }
+body.light .panel-tab.active,
+body.light .filter-chip.active,
+body.light .section-heading button { color: #24496f; }
+body.light .filter-chip.active { border-color: rgba(76, 112, 154, 0.32); }
+body.light .node-number { color: #536b8d; }
+body.light .node-status { color: #237258; background: rgba(40, 154, 115, 0.13); }
+body.light .path-node.locked { opacity: 0.68; }
+body.light .search-box input,
+body.light .search-box button,
+body.light .search-result { color: #17365b; }
+body.light .search-box input::placeholder { color: #60738e; }
+body.light .search-result { border-bottom-color: rgba(62, 99, 145, 0.16); }
+body.light .progress-track { background: rgba(53, 89, 132, 0.14); }
+body.light .badge-ring:before { background: rgba(238, 242, 255, .96); }
+

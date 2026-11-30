@@ -1,0 +1,37 @@
+﻿/* ---------- Responsive layout ---------- */
+@media (max-width: 1100px) {
+  .sidebar { width: 210px; }
+  .main-shell { margin-left: 210px; }
+  .stats-row { grid-template-columns: repeat(3, 1fr); }
+  .module-grid, .project-grid, .career-grid, .horizon-grid, .tool-grid { grid-template-columns: repeat(2, 1fr); }
+  .path-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 760px) {
+  .sidebar {
+    width: 238px;
+    transform: translateX(-100%);
+    transition: transform var(--motion);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .main-shell { margin-left: 0; }
+  .menu-button { display: block; }
+  .topbar { padding: 0 16px; }
+  .content { padding: 20px 16px; }
+  .hero-grid, .dashboard-grid, .lab-layout, .bug-layout, .arena-layout, .landing-hero { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .module-grid, .project-grid, .career-grid, .horizon-grid, .tool-grid, .competency-grid { grid-template-columns: 1fr; }
+  .landing-copy h1 { font-size: 38px; }
+  .landing-hero { padding: 20px 0; }
+  .code-window { display: none; }
+  .path-grid { grid-template-columns: 1fr; }
+  .top-actions { gap: 6px; }
+  .page-title { align-items: flex-start; flex-direction: column; gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *:before, *:after {
+    transition-duration: 0.01ms !important;
+  }
+}
+

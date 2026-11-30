@@ -1,0 +1,27 @@
+﻿.lab-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.editor-panel, .preview-panel { min-height: 520px; overflow: hidden; }
+.panel-head { height: 48px; padding: 0 14px; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between; }
+.panel-head strong { font-size: 11px; }
+.panel-tabs { display: flex; }
+.panel-tab { border: 0; background: transparent; color: var(--muted); padding: 9px; font-size: 9px; }
+.panel-tab.active { color: #fff; border-bottom: 2px solid #a9b3ff; }
+.code-editors textarea { width: 100%; height: 145px; border: 0; border-bottom: 1px solid var(--glass-border); background: rgba(8, 10, 34, .58); color: #edf0ff; resize: vertical; padding: 12px; font-family: "JetBrains Mono", monospace; font-size: 10px; line-height: 1.6; outline: 0; }
+.preview-frame { width: 100%; height: 473px; border: 0; background: #fff; }
+
+.arena-layout { display: grid; grid-template-columns: 220px 1fr; gap: 14px; }
+.arena-controls { padding: 16px; }
+.control-group { margin-bottom: 16px; }
+.control-group label { display: block; font-size: 9px; color: var(--muted); margin-bottom: 7px; }
+.control-group select, .control-group input { width: 100%; height: 38px; border: 1px solid var(--glass-border); border-radius: 10px; background: rgba(255,255,255,.10); color: #fff; padding: 0 9px; }
+.control-group select option { background: #202453; }
+.viewport-shell { height: 520px; background: rgba(8, 10, 34, .44); border-radius: 16px; display: flex; justify-content: center; align-items: flex-start; padding: 24px; }
+.viewport-frame { height: 470px; background: #f7f8ff; border-radius: 8px; transition: width var(--motion); overflow: auto; }
+
+.bug-layout { display: grid; grid-template-columns: 1fr 280px; gap: 14px; }
+.bug-editor { height: 480px; width: 100%; resize: none; border: 0; background: rgba(8, 10, 34, .58); color: #edf0ff; font-family: "JetBrains Mono", monospace; font-size: 11px; padding: 18px; line-height: 1.7; }
+.hint-card { padding: 16px; margin-bottom: 12px; }
+.quiz-options { display: grid; gap: 8px; }
+.quiz-option { border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text); border-radius: 10px; padding: 12px; text-align: left; cursor: pointer; }
+.quiz-option.correct { border-color: #55d9af; background: rgba(74,201,162,.16); }
+.quiz-option.wrong { border-color: #ed7e98; background: rgba(237,126,152,.16); }
+

@@ -1,0 +1,39 @@
+﻿.career-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.career-card h3 { margin: 1px 0 0; font-size: 16px; line-height: 1.4; }
+.career-info {
+  padding-top: 10px;
+  border-top: 1px solid rgba(115, 181, 255, .2);
+}
+.career-info ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 17px;
+  color: #c1d0e9;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.career-info li::marker { color: #2bc8ff; }
+body.light .module-learning { border-color: rgba(30, 94, 157, .2); }
+body.light .module-learning > summary,
+body.light .lesson-topic { color: #1265a7 !important; }
+body.light .lesson-explainer,
+body.light .analogy-illustration { background: rgba(255,255,255,.55); }
+body.light .lesson-explainer h4,
+body.light .career-info h4 { color: #193c66; }
+body.light .lesson-explainer p,
+body.light .career-info p,
+body.light .career-info ul,
+body.light .analogy-illustration figcaption { color: #3c587a; }
+body.light .analogy-step { color: #173c67; background: rgba(184, 220, 255, .55); }
+
+@media (max-width: 760px) {
+  .analogy-steps { gap: 4px; }
+  .analogy-step { flex-basis: 52px; font-size: 8px; }
+  .analogy-arrow { font-size: 12px; }
+  .career-card h3 { font-size: 15px; }
+}

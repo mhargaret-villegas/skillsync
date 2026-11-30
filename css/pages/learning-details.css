@@ -1,0 +1,78 @@
+﻿/* ---------- Beginner-friendly module lessons and career details ---------- */
+.module-learning {
+  margin-top: 15px;
+  border-top: 1px solid rgba(115, 181, 255, .26);
+}
+.module-learning > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0 2px;
+  color: #bdeaff;
+  font-size: 11px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.module-learning > summary::-webkit-details-marker { display: none; }
+.module-learning > summary::marker { content: ""; }
+.module-learning[open] > summary span { transform: rotate(180deg); }
+.module-learning-content { padding-top: 10px; }
+.lesson-topic {
+  margin: 0 0 10px;
+  color: #83dfff !important;
+  font-size: 12px !important;
+  font-weight: 700;
+}
+.lesson-explainer {
+  margin: 9px 0;
+  padding: 11px 12px;
+  border: 1px solid rgba(105, 173, 246, .22);
+  border-radius: 11px;
+  background: rgba(3, 18, 44, .38);
+}
+.lesson-explainer h4,
+.career-info h4 {
+  margin: 0 0 6px;
+  color: #d7edff;
+  font-size: 11px;
+}
+.lesson-explainer p,
+.career-info p {
+  margin: 0;
+  color: #c1d0e9;
+  font-size: 10px;
+  line-height: 1.65;
+}
+.analogy-illustration {
+  margin: 11px 0;
+  padding: 11px;
+  border: 1px solid rgba(42, 155, 255, .35);
+  border-radius: 12px;
+  background: linear-gradient(120deg, rgba(12, 57, 110, .7), rgba(4, 25, 59, .8));
+}
+.analogy-steps { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.analogy-step {
+  flex: 1 1 65px;
+  min-height: 43px;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border: 1px solid rgba(92, 178, 255, .35);
+  border-radius: 8px;
+  color: #e8f5ff;
+  background: rgba(19, 84, 150, .48);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+.analogy-arrow { color: #36caff; font-size: 15px; }
+.analogy-illustration figcaption {
+  margin-top: 8px;
+  color: #b8cce8;
+  font-size: 9px;
+  line-height: 1.5;
+  text-align: center;
+}
+.lesson-practice { width: 100%; margin-top: 3px; }
