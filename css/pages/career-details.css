@@ -30,6 +30,48 @@ body.light .career-info p,
 body.light .career-info ul,
 body.light .analogy-illustration figcaption { color: #3c587a; }
 body.light .analogy-step { color: #173c67; background: rgba(184, 220, 255, .55); }
+body.light .module-lesson-number,
+body.light .lesson-proper > h4,
+body.light .lesson-topic-section h5,
+body.light .lesson-quick-check details summary { color: #1265a7; }
+body.light .lesson-topic-section p,
+body.light .lesson-topic-section li,
+body.light .lesson-explainer li,
+body.light .lesson-quick-check > ol > li > p,
+body.light .lesson-quick-check details p { color: #3c587a; }
+body.light .lesson-code { color: #e8f2ff; background: #10233d; }
+body.light .lesson-explainer > p strong { color: #193c66; }
+body.light .lesson-navigation { border-color: rgba(30, 94, 157, .2); }
+body.light .lesson-navigation button,
+body.light .lesson-complete-button { color: #174979; background: rgba(209, 232, 255, .8); }
+body.light .lesson-complete-button[aria-pressed="true"] { color: white; background: #176eac; }
+body.light .lesson-status-row,
+body.light .module-completion li { color: #3c587a; }
+body.light .module-completion h5,
+body.light .lesson-solution > summary { color: #1265a7; }
+body.light .lesson-next-module { background: rgba(184, 220, 255, .4); }
+body.light .lesson-reading { background: rgba(255,255,255,.82); }
+body.light .lesson-page-heading { border-color: rgba(30, 94, 157, .2); }
+body.light .lesson-page-description,
+body.light .lesson-module-heading p,
+body.light .lesson-page-progress-labels { color: #3c587a; }
+body.light .lesson-back-button { color: #174979; background: rgba(209, 232, 255, .8); }
+body.light .module-lesson-link { color: #193c66; background: rgba(255,255,255,.42); }
+body.light .module-lesson-link:hover,
+body.light .module-lesson-link:focus-visible { background: rgba(209, 232, 255, .72); }
+body.light .module-lesson-link-time,
+body.light .module-lesson-link-status { color: #496785; }
+body.light .lesson-reading .lesson-explainer h4,
+body.light .lesson-reading .lesson-proper > h4,
+body.light .lesson-reading .lesson-topic-section h5,
+body.light .lesson-reading .module-completion h5 { color: #193c66; }
+body.light .lesson-reading .lesson-explainer p,
+body.light .lesson-reading .lesson-explainer li,
+body.light .lesson-reading .lesson-topic-section p,
+body.light .lesson-reading .lesson-topic-section li,
+body.light .lesson-reading .lesson-quick-check > ol > li > p,
+body.light .lesson-reading .module-completion li,
+body.light .lesson-reading .lesson-status-row { color: #3c587a; }
 
 @media (max-width: 760px) {
   .analogy-steps { gap: 4px; }

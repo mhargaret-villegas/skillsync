@@ -1,6 +1,9 @@
-﻿export const learningModules = [
+import { module01Lessons } from './module-01-lessons.js';
+
+export const learningModules = [
   {
     number:'01', title:'Web Development Foundations', description:'Understand the browser, project setup, and how HTML, CSS, and JavaScript work together.', lessons:'10 lessons', progress:'48%',
+    curriculum:module01Lessons,
     topic:'How a website comes together',
     definition:'Web development is the work of planning, building, and maintaining websites. HTML gives a page its content, CSS controls its appearance, JavaScript adds behavior, and a browser combines them into the page you use.',
     analogy:'Think of a website like a small community center: the floor plan gives it structure, paint and signs make it easy to use, and lights and doors that respond to people make it interactive.',

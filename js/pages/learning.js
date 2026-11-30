@@ -1,5 +1,138 @@
 ﻿import { learningModules } from '../data/learning-modules.js';
 
+const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+}[character]));
+
+const renderCode = lines => `<pre class="lesson-code"><code>${escapeHtml(lines.join('\n'))}</code></pre>`;
+
+const lessonId = index => `module-01-lesson-${String(index + 1).padStart(2, '0')}`;
+
+const renderLessonLink = (lesson, index) => `
+  <button type="button" class="module-lesson-link" data-open-lesson="${index}" data-lesson-link data-lesson-id="${lessonId(index)}">
+    <span class="module-lesson-number">Lesson ${String(index + 1).padStart(2, '0')}</span>
+    <span class="module-lesson-link-title">${escapeHtml(lesson.title)}</span>
+    <span class="module-lesson-link-time">${escapeHtml(lesson.time)}</span>
+    <span class="module-lesson-link-status" data-lesson-status data-lesson-status-id="${lessonId(index)}">Not completed</span>
+  </button>`;
+
+const renderLessonContent = (lesson, index, totalLessons) => {
+  const interactiveAnalogy = lesson.simulation || lesson.analogy3d;
+  const frameClass = lesson.analogy3d ? 'lesson-analogy3d-frame' : 'lesson-simulation-frame';
+  return `
+  <article class="lesson-reading" data-lesson-id="${lessonId(index)}" data-lesson-index="${index}" data-module-total="${totalLessons}">
+    <header class="lesson-page-heading">
+      <button type="button" class="lesson-back-button" data-route="modules">← Back to Learning Modules</button>
+      <p class="eyebrow">Module 01 · Lesson ${String(index + 1).padStart(2, '0')} of ${totalLessons}</p>
+      <h1>${escapeHtml(lesson.title)}</h1>
+      <p class="lesson-page-description">${escapeHtml(lesson.description)}</p>
+      <div class="lesson-status-row">
+        <span data-lesson-status>Not completed</span>
+        <button type="button" class="lesson-complete-button" data-lesson-complete aria-pressed="false">Mark complete</button>
+      </div>
+      <div class="lesson-page-progress" data-module-progress>
+        <div class="lesson-page-progress-labels">
+          <span data-module-lesson-progress>0 of ${totalLessons} lessons completed</span>
+          <span data-module-progress-label>0% complete</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" data-module-progress-fill style="width:0%"></div></div>
+      </div>
+    </header>
+    <div class="lesson-reading-content">
+      <section class="lesson-explainer">
+        <h4>Story starter</h4>
+        <p>${escapeHtml(lesson.story)}</p>
+      </section>
+      <section class="lesson-explainer lesson-definition">
+        <h4>Basic Definition</h4>
+        <p>${escapeHtml(lesson.definition)}</p>
+      </section>
+      <section class="lesson-explainer">
+        <h4>Learning objectives</h4>
+        <ul>${lesson.objectives.map(objective => `<li>${escapeHtml(objective)}</li>`).join('')}</ul>
+      </section>
+      <section class="lesson-proper">
+        <h4>Lesson proper</h4>
+        ${lesson.sections.map(section => `
+          <section class="lesson-topic-section">
+            <h5>${escapeHtml(section.title)}</h5>
+            ${(section.text || []).map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}
+            ${section.bullets ? `<ul>${section.bullets.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}
+            ${section.code ? renderCode(section.code) : ''}
+          </section>`).join('')}
+      </section>
+      <section class="lesson-explainer lesson-analogy">
+        <h4>Real-Life Analogy — ${escapeHtml(lesson.analogy.title)}</h4>
+        <p>${escapeHtml(lesson.analogy.text)}</p>
+        <figure class="analogy-illustration" role="img" aria-label="${escapeHtml(lesson.analogy.caption)}">
+          <div class="analogy-steps">${lesson.analogy.steps.map((step, stepIndex) => `<span class="analogy-step">${escapeHtml(step)}</span>${stepIndex < lesson.analogy.steps.length - 1 ? '<span class="analogy-arrow" aria-hidden="true">→</span>' : ''}`).join('')}</div>
+          <figcaption>${escapeHtml(lesson.analogy.caption)}</figcaption>
+        </figure>
+      </section>
+      ${interactiveAnalogy ? `
+        <section class="lesson-explainer lesson-simulation">
+          <h4>${escapeHtml(interactiveAnalogy.title)}</h4>
+          <p>${escapeHtml(interactiveAnalogy.description)}</p>
+          <iframe
+            class="lesson-simulation-frame ${frameClass}"
+            src="${escapeHtml(interactiveAnalogy.src)}"
+            title="${escapeHtml(interactiveAnalogy.title)}"
+            loading="eager"
+            referrerpolicy="no-referrer"
+            sandbox="allow-scripts"></iframe>
+        </section>` : ''}
+      <section class="lesson-explainer">
+        <h4>Guided Example — ${escapeHtml(lesson.guided.title)}</h4>
+        <ol>${lesson.guided.instructions.map(instruction => `<li>${escapeHtml(instruction)}</li>`).join('')}</ol>
+        ${lesson.guided.code ? renderCode(lesson.guided.code) : ''}
+        <p><strong>Expected result:</strong> ${escapeHtml(lesson.guided.expected)}</p>
+        ${lesson.guided.note ? `<p><strong>Note:</strong> ${escapeHtml(lesson.guided.note)}</p>` : ''}
+      </section>
+      <section class="lesson-explainer">
+        <h4>Mini Activity — ${escapeHtml(lesson.activity.title)}</h4>
+        <ol>${lesson.activity.instructions.map(instruction => `<li>${escapeHtml(instruction)}</li>`).join('')}</ol>
+        ${lesson.activity.code ? renderCode(lesson.activity.code) : ''}
+        ${lesson.activity.solution ? `<details class="lesson-solution"><summary>Show one possible correction</summary>${renderCode(lesson.activity.solution)}</details>` : ''}
+        <p><strong>Expected result:</strong> ${escapeHtml(lesson.activity.expected)}</p>
+        <p><strong>Hint:</strong> ${escapeHtml(lesson.activity.hint)}</p>
+      </section>
+      <section class="lesson-explainer lesson-quick-check">
+        <h4>Quick Check</h4>
+        <ol>${lesson.checks.map(check => `
+          <li>
+            <p>${escapeHtml(check.question)}</p>
+            <details><summary>Reveal answer</summary><p>${escapeHtml(check.answer)}</p></details>
+          </li>`).join('')}
+        </ol>
+      </section>
+      <section class="lesson-explainer lesson-summary">
+        <h4>Lesson Summary</h4>
+        <p>${escapeHtml(lesson.summary)}</p>
+      </section>
+      ${lesson.completion ? `
+        <section class="lesson-explainer module-completion">
+          <h4>Module Completion</h4>
+          <p>${escapeHtml(lesson.completion.message)}</p>
+          <h5>Skills acquired</h5>
+          <ul>${lesson.completion.skills.map(skill => `<li>${escapeHtml(skill)}</li>`).join('')}</ul>
+          <h5>Final mini-project requirements</h5>
+          <ul>${lesson.completion.requirements.map(requirement => `<li>${escapeHtml(requirement)}</li>`).join('')}</ul>
+          <h5>Completion criteria</h5>
+          <ul>${lesson.completion.criteria.map(criterion => `<li>${escapeHtml(criterion)}</li>`).join('')}</ul>
+          <p class="lesson-next-module">${escapeHtml(lesson.completion.next)}</p>
+        </section>` : ''}
+      <nav class="lesson-navigation" aria-label="Lesson navigation">
+        <button type="button" data-open-lesson="${index - 1}" ${index === 0 ? 'disabled' : ''}>← Previous lesson</button>
+        <button type="button" data-open-lesson="${index + 1}" ${index === totalLessons - 1 ? 'disabled' : ''}>Next lesson →</button>
+      </nav>
+    </div>
+  </article>`;
+};
+
 export const skillpath = () => `
 <div class="page-title"><div><div class="eyebrow">Competency roadmap</div><h1>SkillPath</h1><p>A practical route from web foundations to an independent frontend project.</p></div></div>
 <div class="path-map glass"><div class="path-grid">
@@ -11,24 +144,39 @@ ${[
 export const modules = () => `
 <div class="page-title"><div><div class="eyebrow">Interactive curriculum</div><h1>Learning Modules</h1><p>Start with a clear explanation, connect it to everyday life, then practice the idea.</p></div><div class="filter-row"><button class="filter-chip active">All</button><button class="filter-chip">In Progress</button><button class="filter-chip">Completed</button></div></div>
 <div class="module-grid">${learningModules.map(m=>`
-  <article class="module-card glass">
+  <article class="module-card glass" data-module-number="${m.number}" ${m.curriculum ? `data-module-total="${m.curriculum.length}"` : ''}>
     <div class="eyebrow">Module ${m.number}</div>
     <h3>${m.title}</h3>
     <p>${m.description}</p>
-    <div class="progress-track"><div class="progress-fill" style="width:${m.progress}"></div></div>
-    <div class="module-meta"><span>${m.lessons}</span><span>${m.progress} complete</span></div>
+    <div class="progress-track"><div class="progress-fill" ${m.curriculum ? 'data-module-progress-fill' : ''} style="width:${m.curriculum ? '0%' : m.progress}"></div></div>
+    <div class="module-meta"><span ${m.curriculum ? 'data-module-lesson-progress' : ''}>${m.curriculum ? `0 of ${m.curriculum.length} lessons completed` : m.lessons}</span><span ${m.curriculum ? 'data-module-progress-label' : ''}>${m.curriculum ? '0% complete' : `${m.progress} complete`}</span></div>
     <details class="module-learning">
-      <summary>Explore lesson <span aria-hidden="true">⌄</span></summary>
+      <summary>${m.curriculum ? `Explore ${m.curriculum.length} lessons` : 'Explore lesson'} <span aria-hidden="true">⌄</span></summary>
       <div class="module-learning-content">
-        <p class="lesson-topic">${m.topic}</p>
-        <section class="lesson-explainer"><h4>Basic definition</h4><p>${m.definition}</p></section>
-        <section class="lesson-explainer"><h4>Real-life analogy</h4><p>${m.analogy}</p></section>
-        <figure class="analogy-illustration" role="img" aria-label="${m.visualLabel}">
-          <div class="analogy-steps">${m.steps.map((step,index)=>`<span class="analogy-step">${step}</span>${index<m.steps.length-1?'<span class="analogy-arrow" aria-hidden="true">→</span>':''}`).join('')}</div>
-          <figcaption>${m.caption}</figcaption>
-        </figure>
-        <button class="secondary-button lesson-practice" data-route="codelab">Practice in CodeLab →</button>
+        ${m.curriculum ? `<nav class="module-lesson-list" aria-label="Module ${m.number} lesson list">${m.curriculum.map(renderLessonLink).join('')}</nav>` : `
+          <p class="lesson-topic">${m.topic}</p>
+          <section class="lesson-explainer"><h4>Basic definition</h4><p>${m.definition}</p></section>
+          <section class="lesson-explainer"><h4>Real-life analogy</h4><p>${m.analogy}</p></section>
+          <figure class="analogy-illustration" role="img" aria-label="${m.visualLabel}">
+            <div class="analogy-steps">${m.steps.map((step,index)=>`<span class="analogy-step">${step}</span>${index<m.steps.length-1?'<span class="analogy-arrow" aria-hidden="true">→</span>':''}`).join('')}</div>
+            <figcaption>${m.caption}</figcaption>
+          </figure>
+          <button class="secondary-button lesson-practice" data-route="codelab">Practice in CodeLab →</button>`}
       </div>
     </details>
   </article>`).join('')}</div>`;
+
+export const moduleLesson = ({ lessonIndex = 0 } = {}) => {
+  const module = learningModules[0];
+  const parsedIndex = Number(lessonIndex);
+  const index = Math.max(0, Math.min(Number.isFinite(parsedIndex) ? Math.floor(parsedIndex) : 0, module.curriculum.length - 1));
+  return `
+    <div class="lesson-page">
+      <div class="lesson-module-heading">
+        <div class="eyebrow">Module 01: Web Development Foundations</div>
+        <p>${escapeHtml(module.description)}</p>
+      </div>
+      ${renderLessonContent(module.curriculum[index], index, module.curriculum.length)}
+    </div>`;
+};
 

@@ -7,13 +7,14 @@ import { initTheme } from './features/theme.js';
 
 const main = document.getElementById('mainContent');
 
-function navigate(route){
-  const activeRoute = renderRoute(route, routes, main);
+function navigate(route, params = {}){
+  const activeRoute = renderRoute(route, routes, main, params);
+  const activeNavigationRoute = activeRoute === 'moduleLesson' ? 'modules' : activeRoute;
   document.querySelectorAll('.sidebar [data-route]').forEach(button => {
-    button.classList.toggle('active', button.dataset.route === activeRoute);
+    button.classList.toggle('active', button.dataset.route === activeNavigationRoute);
   });
   document.querySelectorAll('.nav-group').forEach(group => {
-    group.open = Boolean(group.querySelector('.nav-subitem.active'));
+    group.open = Boolean(group.querySelector(`.nav-subitem[data-route="${activeNavigationRoute}"]`));
   });
   document.getElementById('sidebar').classList.remove('open');
   bindPageInteractions(main, state, saveState, navigate);

@@ -9,8 +9,8 @@
 .path-node h3 { font-size: 13px; margin: 16px 0 8px; }
 .path-node p { color: var(--muted); font-size: 10px; line-height: 1.6; }
 
-.module-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.module-card { padding: 18px; cursor: pointer; transition: transform var(--motion), background var(--motion), border-color var(--motion); }
+.module-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.module-card { min-width: 0; padding: 18px; cursor: pointer; transition: transform var(--motion), background var(--motion), border-color var(--motion); }
 .module-card:hover { transform: translateY(-4px); background: var(--glass-bg-strong); }
 .module-card h3 { font-size: 13px; }
 .module-card p { font-size: 10px; color: var(--muted); line-height: 1.6; }

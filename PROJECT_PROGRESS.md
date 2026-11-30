@@ -36,7 +36,7 @@
 | Landing page | Completed | Glassmorphism hero and platform introduction |
 | Dashboard | Completed | Blue-silver learning overview, progress metrics, daily focus, and responsive layout |
 | SkillPath | Completed | Visual progression with module states |
-| Learning Modules | Completed | Eight modules include a beginner-friendly definition, real-life analogy, and illustrated analogy |
+| Learning Modules | In progress | Module 01 has 10 structured beginner lessons, each with a matching 3D analogy, navigation, and saved completion indicators; other modules retain their existing content |
 | CodeLab | Completed | Functional HTML/CSS/JavaScript live iframe preview |
 | Bug Detective | Completed | Interactive broken-code check |
 | Responsive Arena | Completed | Viewport preset simulation |
@@ -55,6 +55,49 @@ Use these status labels consistently:
 - `Blocked`
 
 ## Recent Work
+
+### [2026-11-30] - Added the Module 01 foundations curriculum
+
+- **Request:** Create all 10 complete, beginner-friendly lessons for Web Development Foundations and integrate them into Learning Modules.
+- **Work completed:** Added story starters, definitions, objectives, lesson explanations, analogies, guided examples, activities, and answer-reveal checks. Lessons 08–10 now cover project organization, browser debugging tools, and the complete My First Website mini-project. Added previous/next navigation, saved lesson completion using the existing completed-state array, a dynamic module progress indicator, and module completion criteria.
+- **Files created:** `js/data/module-01-lessons.js`.
+- **Files changed:** `js/data/learning-modules.js`, `js/pages/learning.js`, `js/features/page-interactions.js`, `css/learning.css`, `css/responsive.css`, `css/pages/learning-details.css`, `css/pages/career-details.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed all 10 lessons render with stories, definitions, objectives, lesson content, analogies, guided examples, activities, summaries, and 3–5 questions. Tested previous/next navigation, saved completion persistence and progress percentage, all three final-project code samples (including a working button), and light-mode readability. Checked 320px, 390px, 768px, and 1440px with no horizontal overflow; browser page errors were absent.
+- **Remaining work:** None for Module 01; the other seven modules still need full lesson content.
+
+### [2026-11-30] - Opened lessons in a dedicated reading page
+
+- **Request:** Open a selected lesson on a separate, easier-to-read page instead of expanding lesson text inside a narrow module card.
+- **Work completed:** Added a dedicated Module 01 lesson route with a return-to-modules control, larger reading typography, module progress, completion state, and previous/next lesson navigation. The Learning Modules view now lists lessons as page-opening controls and retains saved completion indicators.
+- **Files changed:** `js/pages/learning.js`, `js/pages/index.js`, `js/router.js`, `js/main.js`, `js/features/page-interactions.js`, `css/pages/learning-details.css`, `css/pages/career-details.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Tested selecting lessons, return-to-modules, previous/next navigation, completion persistence and progress, lessons 08–10, readable 15–16px lesson text, and 320px–1440px layouts with no horizontal overflow. Light-mode text colors and browser page errors were checked; no errors were reported.
+- **Remaining work:** None for the dedicated Module 01 lesson view.
+
+### [2026-11-30] - Added the interactive browser-request simulation
+
+- **Request:** Add an interactive Three.js cafe analogy simulation beneath the analogy in Module 01, Lesson 1.
+- **Work completed:** Created a standalone, single-file Three.js scene with OrbitControls, canvas-texture labels and display, animated request/file delivery, theme toggle, and responsive controls. Embedded it in Lesson 1 directly after the analogy.
+- **Files created:** `assets/interactive/browser-request/index.html`.
+- **Files changed:** `js/data/module-01-lessons.js`, `js/pages/learning.js`, `css/pages/learning-details.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed the pinned Three.js r187 and OrbitControls imports load, all four animation captions run, the files and menu appear on the screen texture, Replay works, theme switching updates the scene/UI, and the embedded view has no horizontal overflow at 320px–1280px. Browser console showed no errors or warnings.
+- **Remaining work:** None for the Lesson 1 simulation.
+
+### [2026-11-30] - Added 3D analogies to all Module 01 lessons
+
+- **Request:** Add a 3D analogy to every lesson in Module 01.
+- **Work completed:** Kept Lesson 1's cafe request simulation and added a rotatable, lesson-specific Three.js analogy for Lessons 02–10. The shared viewer depicts each lesson's existing everyday analogy and supports responsive sizing and light/dark themes.
+- **Files created:** `assets/interactive/lesson-analogies/index.html`.
+- **Files changed:** `js/data/module-01-lessons.js`, `js/pages/learning.js`, `css/pages/learning-details.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Opened every lesson from the Learning Modules lesson view and confirmed its matching simulation canvas and title load. Checked all nine 3D analogy scenes, theme switching, 320px layout without horizontal overflow, and no browser page errors.
+- **Remaining work:** None for Module 01 3D analogies.
+
+### [2026-11-30] - Reduced the 3D analogy startup wait
+
+- **Request:** Make the Module 01 3D models load faster.
+- **Work completed:** Started loading each lesson's 3D iframe as soon as the lesson opens, preconnected to jsDelivr, and preloaded Three.js, its core module, and OrbitControls in parallel. Disabled shadow-map rendering in the Lesson 1 simulation to reduce graphics work.
+- **Files changed:** `index.html`, `js/pages/learning.js`, `assets/interactive/lesson-analogies/index.html`, `assets/interactive/browser-request/index.html`, `PROJECT_PROGRESS.md`.
+- **Verification:** The Lesson 3 canvas rendered about 716 ms after selection in the integrated browser; the three CDN modules began loading together. Lesson 1's full animation still reached Replay, with no browser errors and no horizontal overflow at 320px.
+- **Remaining work:** Network speed and first-time CDN access can still affect the initial load.
 
 ### [2026-11-30] - Improved checked task visibility in light mode
 
@@ -235,6 +278,7 @@ project-root/
     ├── state.js
     ├── data/
     │   ├── learning-modules.js
+    │   ├── module-01-lessons.js
     │   └── career-roles.js
     ├── features/
     │   ├── page-interactions.js
@@ -254,7 +298,7 @@ project-root/
 
 List only agreed-upon tasks or requirements that have not been completed.
 
-1. Expand the eight learning modules with complete lesson content and knowledge checks.
+1. Expand the remaining seven learning modules with complete lesson content and knowledge checks.
 2. Add persistent learner accounts or a complete browser-based data model if account access is required.
 3. Expand practical assessments and portfolio submission workflows.
 
@@ -278,6 +322,10 @@ Do not turn suggestions into decisions unless the user approves them.
 
 | Date | Summary |
 |---|---|
+| 2026-11-30 | Added a single-file Three.js browser-request simulation below the Module 01 Lesson 1 cafe analogy. |
+| 2026-11-30 | Added nine lesson-specific, responsive Three.js analogies for Module 01 Lessons 02–10. |
+| 2026-11-30 | Preloaded Three.js modules and started 3D viewers as soon as lessons open to reduce perceived load time. |
+| 2026-11-30 | Integrated the 10-lesson Web Development Foundations curriculum with lesson navigation and saved completion progress. |
 | 2026-11-30 | Expanded dashboard progress stats into more of the panel width. |
 | 2026-11-30 | Fixed the laptop display's inner geometry so it aligns with the bezel. |
 | 2026-11-30 | Replaced the laptop screen's decorative letter with the SkillSync logo. |

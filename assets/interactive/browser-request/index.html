@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>How a Browser Requests a Web Page</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js" crossorigin>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --panel: rgba(8, 21, 43, .9);
+      --panel-border: rgba(153, 193, 255, .22);
+      --text: #edf5ff;
+      --muted: #b7c8df;
+      --accent: #61d9ff;
+      --button-text: #071627;
+      --button-bg: linear-gradient(110deg, #76e0ff, #a4f0dc);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 640px;
+      margin: 0;
+      overflow: hidden;
+    }
+    body {
+      color: var(--text);
+      background: #071326;
+      transition: color .2s ease, background .2s ease;
+    }
+    body[data-theme="light"] {
+      color-scheme: light;
+      --panel: rgba(255, 255, 255, .94);
+      --panel-border: rgba(36, 81, 132, .2);
+      --text: #152b46;
+      --muted: #526a84;
+      --accent: #087cad;
+      --button-text: #fff;
+      --button-bg: linear-gradient(110deg, #087cad, #326ed1);
+      background: #e8f1fb;
+    }
+    button { font: inherit; }
+    #simulation {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 640px;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    #scene {
+      position: absolute;
+      inset: 0;
+    }
+    #scene canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .toolbar {
+      position: absolute;
+      z-index: 2;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .brand-chip,
+    .theme-button,
+    .rotate-hint {
+      border: 1px solid var(--panel-border);
+      color: var(--text);
+      background: var(--panel);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, .14);
+      backdrop-filter: blur(12px);
+    }
+    .brand-chip {
+      padding: 9px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .02em;
+    }
+    .theme-button {
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+    .theme-button:focus-visible,
+    .send-button:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .rotate-hint {
+      position: absolute;
+      z-index: 2;
+      top: 62px;
+      left: 50%;
+      padding: 7px 11px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 11px;
+      transform: translateX(-50%);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .load-note {
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      left: 50%;
+      max-width: min(420px, calc(100% - 32px));
+      padding: 12px 16px;
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      color: var(--text);
+      background: var(--panel);
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: center;
+      transform: translate(-50%, -50%);
+    }
+    .caption-card {
+      position: absolute;
+      z-index: 2;
+      right: 16px;
+      bottom: 16px;
+      left: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 12px 22px;
+      width: min(920px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 18px 20px;
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      color: var(--text);
+      background: var(--panel);
+      box-shadow: 0 18px 54px rgba(0, 0, 0, .24);
+      backdrop-filter: blur(16px);
+    }
+    .caption-copy { min-width: 0; }
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 8px;
+    }
+    .step-counter {
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      white-space: nowrap;
+    }
+    .progress-dots { display: flex; gap: 5px; }
+    .progress-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--muted) 32%, transparent);
+      transition: background .2s ease, transform .2s ease;
+    }
+    .progress-dot.is-active {
+      background: var(--accent);
+      transform: scale(1.25);
+    }
+    .caption-card h1 {
+      margin: 0 0 5px;
+      font-size: clamp(17px, 2.2vw, 22px);
+      line-height: 1.25;
+    }
+    .caption-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .caption-card .technical-note {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .send-button {
+      min-width: 132px;
+      min-height: 46px;
+      padding: 11px 17px;
+      border: 0;
+      border-radius: 12px;
+      color: var(--button-text);
+      background: var(--button-bg);
+      box-shadow: 0 8px 24px rgba(61, 187, 219, .2);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .18s ease, opacity .18s ease;
+    }
+    .send-button:hover:not(:disabled) { transform: translateY(-2px); }
+    .send-button:disabled { opacity: .7; cursor: wait; }
+    @media (max-width: 560px) {
+      html, body { min-height: 560px; }
+      #simulation { min-height: 560px; }
+      .toolbar { top: 10px; left: 10px; right: 10px; }
+      .brand-chip { max-width: 58%; font-size: 11px; }
+      .rotate-hint { top: 54px; }
+      .caption-card {
+        right: 10px;
+        bottom: 10px;
+        left: 10px;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        width: calc(100% - 20px);
+        padding: 15px;
+        border-radius: 15px;
+      }
+      .caption-card p { font-size: 12px; }
+      .caption-card .technical-note { font-size: 10px; }
+      .send-button { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <main id="simulation" aria-label="Interactive 3D browser request simulation">
+    <div id="scene" aria-hidden="true"></div>
+    <header class="toolbar">
+      <div class="brand-chip">A page request, in 3D</div>
+      <button class="theme-button" id="themeButton" type="button">Use light mode</button>
+    </header>
+    <div class="rotate-hint">Drag to rotate · Scroll to zoom</div>
+    <p class="load-note" id="loadNote">Loading the 3D cafe… If it does not appear, allow the Three.js CDN and WebGL.</p>
+    <section class="caption-card" aria-live="polite">
+      <div class="caption-copy">
+        <div class="step-row">
+          <span class="step-counter" id="stepCounter">STEP 1 OF 4</span>
+          <span class="progress-dots" aria-label="Four simulation steps">
+            <span class="progress-dot is-active"></span>
+            <span class="progress-dot"></span>
+            <span class="progress-dot"></span>
+            <span class="progress-dot"></span>
+          </span>
+        </div>
+        <h1 id="stepTitle">Ask for a page</h1>
+        <p id="stepDescription">The browser is ready to ask the cafe’s server for its menu.</p>
+        <p class="technical-note">In real life, computers exchange files and data—not paper menus.</p>
+      </div>
+      <button class="send-button" id="sendButton" type="button">Send request</button>
+    </section>
+  </main>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const root = document.getElementById('simulation');
+    const sceneHost = document.getElementById('scene');
+    const loadNote = document.getElementById('loadNote');
+    const sendButton = document.getElementById('sendButton');
+    const themeButton = document.getElementById('themeButton');
+    const stepCounter = document.getElementById('stepCounter');
+    const stepTitle = document.getElementById('stepTitle');
+    const stepDescription = document.getElementById('stepDescription');
+    const progressDots = [...document.querySelectorAll('.progress-dot')];
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    sceneHost.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.enablePan = false;
+    controls.minDistance = 9;
+    controls.maxDistance = 26;
+    controls.minPolarAngle = 0.55;
+    controls.maxPolarAngle = 1.48;
+    controls.target.set(0, 0, 0);
+
+    const hemisphereLight = new THREE.HemisphereLight(0xe4f2ff, 0x31445e, 1.8);
+    scene.add(hemisphereLight);
+    const sunLight = new THREE.DirectionalLight(0xffedcf, 2.4);
+    sunLight.position.set(-5, 9, 7);
+    scene.add(sunLight);
+
+    const groundMaterial = new THREE.MeshStandardMaterial({ color: 0x243750, roughness: 0.9 });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(32, 24), groundMaterial);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -1.48;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    function addBox(parent, size, position, material) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+      mesh.position.set(...position);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    // Canvas textures keep every 3D label readable without external image files.
+    function makeLabel(text, background = 'rgba(7, 19, 39, .92)', foreground = '#eff7ff') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 128;
+      const context = canvas.getContext('2d');
+      context.fillStyle = background;
+      context.beginPath();
+      context.roundRect(8, 8, 496, 112, 28);
+      context.fill();
+      context.strokeStyle = 'rgba(139, 205, 255, .6)';
+      context.lineWidth = 4;
+      context.stroke();
+      context.fillStyle = foreground;
+      context.font = '700 52px Arial, sans-serif';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(text, 256, 66, 460);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: texture,
+        transparent: true,
+        depthWrite: false
+      }));
+      sprite.scale.set(Math.max(1.25, Math.min(2.4, text.length * 0.12)), 0.6, 1);
+      return sprite;
+    }
+
+    const person = new THREE.Group();
+    person.position.set(-4.15, 0, 0.05);
+    scene.add(person);
+    const shirtMaterial = new THREE.MeshStandardMaterial({ color: 0x347bd3, roughness: 0.55 });
+    const skinMaterial = new THREE.MeshStandardMaterial({ color: 0xf2bd91, roughness: 0.7 });
+    const pantsMaterial = new THREE.MeshStandardMaterial({ color: 0x283c59, roughness: 0.75 });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.58, 1.15, 24), shirtMaterial);
+    body.position.y = -0.62;
+    body.castShadow = true;
+    person.add(body);
+    for (const legX of [-0.22, 0.22]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.45, 16), pantsMaterial);
+      leg.position.set(legX, -1.2, 0);
+      leg.castShadow = true;
+      person.add(leg);
+      addBox(person, [0.28, 0.14, 0.42], [legX, -1.41, 0.1], pantsMaterial);
+    }
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.43, 28, 20), skinMaterial);
+    head.position.y = 0.34;
+    head.castShadow = true;
+    person.add(head);
+    const eyeMaterial = new THREE.MeshStandardMaterial({ color: 0x29354a });
+    for (const eyeX of [-0.14, 0.14]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), eyeMaterial);
+      eye.position.set(eyeX, 0.38, 0.38);
+      person.add(eye);
+    }
+    const browserLabel = makeLabel('Browser');
+    browserLabel.position.set(0, 1.18, 0);
+    person.add(browserLabel);
+
+    const cafe = new THREE.Group();
+    cafe.position.x = 3.35;
+    scene.add(cafe);
+    const wallMaterial = new THREE.MeshStandardMaterial({ color: 0xf3dfbd, roughness: 0.8 });
+    const cafeWall = addBox(cafe, [3.15, 2.1, 1.35], [0, -0.43, 0], wallMaterial);
+    const trimMaterial = new THREE.MeshStandardMaterial({ color: 0x664a3c, roughness: 0.8 });
+    const doorMaterial = new THREE.MeshStandardMaterial({ color: 0x8a5d44, roughness: 0.75 });
+    addBox(cafe, [0.72, 1.32, 0.09], [0.82, -0.81, 0.73], doorMaterial);
+    addBox(cafe, [0.08, 0.08, 0.12], [1.06, -0.82, 0.8], new THREE.MeshStandardMaterial({ color: 0xffd66e, metalness: 0.55, roughness: 0.3 }));
+
+    addBox(cafe, [1.08, 0.8, 0.11], [-0.82, -0.35, 0.73], trimMaterial);
+    const windowMaterial = new THREE.MeshStandardMaterial({
+      color: 0x89d7eb,
+      emissive: 0x1b8cbd,
+      emissiveIntensity: 0.45,
+      roughness: 0.22,
+      metalness: 0.05
+    });
+    addBox(cafe, [0.88, 0.61, 0.06], [-0.82, -0.35, 0.82], windowMaterial);
+    addBox(cafe, [0.055, 0.68, 0.03], [-0.82, -0.35, 0.87], trimMaterial);
+    addBox(cafe, [0.94, 0.05, 0.03], [-0.82, -0.35, 0.87], trimMaterial);
+
+    const awningColors = [0xe85f66, 0xf8f2e7];
+    for (let index = 0; index < 8; index += 1) {
+      const stripeMaterial = new THREE.MeshStandardMaterial({ color: awningColors[index % 2], roughness: 0.72 });
+      const stripeX = -1.38 + index * 0.395;
+      addBox(cafe, [0.4, 0.38, 1.15], [stripeX, 0.82, 0.71], stripeMaterial);
+      addBox(cafe, [0.4, 0.16, 0.12], [stripeX, 0.59, 1.28], stripeMaterial);
+    }
+
+    const serverBoxMaterial = new THREE.MeshStandardMaterial({ color: 0x52667d, metalness: 0.45, roughness: 0.38 });
+    addBox(cafe, [0.8, 0.72, 0.66], [0.58, 0.98, -0.08], serverBoxMaterial);
+    const serverFrontMaterial = new THREE.MeshStandardMaterial({ color: 0x18283a, metalness: 0.25, roughness: 0.4 });
+    addBox(cafe, [0.55, 0.5, 0.04], [0.58, 0.98, 0.27], serverFrontMaterial);
+    const ledMaterial = new THREE.MeshStandardMaterial({ color: 0x79f0cd, emissive: 0x21c694, emissiveIntensity: 0.7 });
+    const serverLeds = [];
+    for (let index = 0; index < 3; index += 1) {
+      const led = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), ledMaterial.clone());
+      led.position.set(0.42 + index * 0.16, 1.05, 0.3);
+      cafe.add(led);
+      serverLeds.push(led);
+    }
+    const serverLabel = makeLabel('Server');
+    serverLabel.position.set(0.72, 1.78, 0.1);
+    cafe.add(serverLabel);
+    const cafeLabel = makeLabel('Cafe');
+    cafeLabel.position.set(-0.72, 1.52, 0.74);
+    cafe.add(cafeLabel);
+
+    const displayCanvas = document.createElement('canvas');
+    displayCanvas.width = 640;
+    displayCanvas.height = 420;
+    const displayContext = displayCanvas.getContext('2d');
+    const displayTexture = new THREE.CanvasTexture(displayCanvas);
+    displayTexture.colorSpace = THREE.SRGBColorSpace;
+    displayTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const monitor = new THREE.Group();
+    monitor.position.set(-2.1, 0, 1.72);
+    scene.add(monitor);
+    const monitorFrameMaterial = new THREE.MeshStandardMaterial({ color: 0x253448, metalness: 0.55, roughness: 0.32 });
+    addBox(monitor, [1.82, 1.32, 0.16], [0, -0.02, 0], monitorFrameMaterial);
+    const display = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.58, 1.06),
+      new THREE.MeshBasicMaterial({ map: displayTexture })
+    );
+    display.position.set(0, -0.02, 0.087);
+    monitor.add(display);
+    const standMaterial = new THREE.MeshStandardMaterial({ color: 0x4b5c70, metalness: 0.6, roughness: 0.35 });
+    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.4, 16), standMaterial);
+    stand.position.set(0, -0.84, 0);
+    monitor.add(stand);
+    addBox(monitor, [0.68, 0.09, 0.42], [0, -1.05, 0.02], standMaterial);
+    const screenLabel = makeLabel('Screen');
+    screenLabel.position.set(0, 0.82, 0.02);
+    monitor.add(screenLabel);
+
+    // The thin ground line connects the browser to the cafe.
+    const pathGeometry = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-3.45, -1.465, -0.6),
+      new THREE.Vector3(3.15, -1.465, -0.6)
+    ]);
+    const pathLine = new THREE.Line(pathGeometry, new THREE.LineBasicMaterial({ color: 0x57cde9, transparent: true, opacity: 0.72 }));
+    scene.add(pathLine);
+
+    function drawScreen(stage = 0) {
+      const context = displayContext;
+      context.clearRect(0, 0, displayCanvas.width, displayCanvas.height);
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, displayCanvas.width, displayCanvas.height);
+
+      if (stage === 0) {
+        context.fillStyle = '#68788a';
+        context.font = '24px Arial, sans-serif';
+        context.fillText('Waiting for menu files…', 40, 80);
+        context.strokeStyle = '#d5dee8';
+        context.lineWidth = 2;
+        context.strokeRect(38, 112, 560, 210);
+        displayTexture.needsUpdate = true;
+        return;
+      }
+
+      if (stage === 1) {
+        context.fillStyle = '#161616';
+        context.font = '38px Georgia, serif';
+        context.fillText('Cafe Menu', 42, 82);
+        context.font = '27px Georgia, serif';
+        context.fillText('Coffee', 50, 158);
+        context.fillText('Tea', 50, 215);
+        context.fillText('Fresh bread', 50, 272);
+      } else {
+        context.fillStyle = '#eff7f0';
+        context.fillRect(0, 0, 640, 420);
+        context.fillStyle = '#176f65';
+        context.fillRect(0, 0, 640, 94);
+        context.fillStyle = '#ffffff';
+        context.font = '700 36px Arial, sans-serif';
+        context.fillText('Cafe Menu', 38, 61);
+        const items = [['Coffee', '$3'], ['Tea', '$2'], ['Fresh bread', '$4']];
+        items.forEach((item, index) => {
+          const top = 118 + index * 68;
+          context.fillStyle = '#ffffff';
+          context.fillRect(32, top, 576, 54);
+          context.fillStyle = '#243b36';
+          context.font = '600 23px Arial, sans-serif';
+          context.fillText(item[0], 50, top + 34);
+          context.textAlign = 'right';
+          context.fillText(item[1], 584, top + 34);
+          context.textAlign = 'left';
+        });
+        if (stage === 3) {
+          context.fillStyle = '#e28b36';
+          context.beginPath();
+          context.roundRect(382, 337, 226, 58, 16);
+          context.fill();
+          context.fillStyle = '#ffffff';
+          context.font = '700 23px Arial, sans-serif';
+          context.textAlign = 'center';
+          context.fillText('Order now', 495, 375);
+          context.textAlign = 'left';
+        }
+      }
+      displayTexture.needsUpdate = true;
+    }
+
+    drawScreen();
+
+    const packet = new THREE.Group();
+    const packetMaterial = new THREE.MeshStandardMaterial({ color: 0xff954f, emissive: 0x51200b, emissiveIntensity: 0.2, roughness: 0.38 });
+    addBox(packet, [0.72, 0.3, 0.2], [0, 0, 0], packetMaterial);
+    const packetLabel = makeLabel('GET /menu');
+    packetLabel.position.set(0, 0.48, 0);
+    packet.add(packetLabel);
+    scene.add(packet);
+    packet.visible = false;
+
+    const files = [
+      { name: 'index.html', color: 0xef8847 },
+      { name: 'style.css', color: 0x4794e5 },
+      { name: 'app.js', color: 0xf2c84b }
+    ].map(file => {
+      const group = new THREE.Group();
+      const material = new THREE.MeshStandardMaterial({ color: file.color, metalness: 0.12, roughness: 0.42 });
+      addBox(group, [0.55, 0.55, 0.42], [0, 0, 0], material);
+      const label = makeLabel(file.name);
+      label.position.y = 0.48;
+      group.add(label);
+      group.userData.fileName = file.name;
+      group.visible = false;
+      scene.add(group);
+      return group;
+    });
+
+    function setCaption(stepIndex, description) {
+      const steps = [
+        { title: 'Ask for a page', text: 'The browser sends a GET /menu request to ask the cafe server for its menu.' },
+        { title: 'The server works', text: 'The cafe server gathers the page files while its window lights up.' },
+        { title: 'The server sends files', text: 'The server returns the HTML, CSS, and JavaScript files to the browser.' },
+        { title: 'The browser shows the page', text: 'The browser reads the files and builds the cafe menu on the screen.' }
+      ];
+      const step = steps[stepIndex];
+      stepCounter.textContent = `STEP ${stepIndex + 1} OF 4`;
+      stepTitle.textContent = step.title;
+      stepDescription.textContent = description || step.text;
+      progressDots.forEach((dot, index) => dot.classList.toggle('is-active', index === stepIndex));
+    }
+
+    function animateFor(duration, update, delay = 0) {
+      return new Promise(resolve => {
+        const startedAt = performance.now() + delay;
+        function frame(now) {
+          if (now < startedAt) {
+            requestAnimationFrame(frame);
+            return;
+          }
+          const progress = Math.min((now - startedAt) / duration, 1);
+          update(progress);
+          if (progress < 1) requestAnimationFrame(frame);
+          else resolve();
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+
+    function easeInOut(value) {
+      return value < 0.5 ? 2 * value * value : 1 - Math.pow(-2 * value + 2, 2) / 2;
+    }
+
+    function arcGroup(group, start, end, duration, arcHeight, delay = 0) {
+      group.visible = true;
+      group.position.set(...start);
+      return animateFor(duration, progress => {
+        const eased = easeInOut(progress);
+        group.position.x = start[0] + (end[0] - start[0]) * eased;
+        group.position.z = start[2] + (end[2] - start[2]) * eased;
+        group.position.y = start[1] + (end[1] - start[1]) * eased + Math.sin(Math.PI * progress) * arcHeight;
+        group.rotation.y = Math.sin(Math.PI * progress) * 0.25;
+      }, delay);
+    }
+
+    async function shrinkIntoScreen(group, duration) {
+      const start = group.position.clone();
+      const target = new THREE.Vector3(monitor.position.x, -0.05, monitor.position.z + 0.42);
+      await animateFor(duration, progress => {
+        const eased = easeInOut(progress);
+        group.position.lerpVectors(start, target, eased);
+        group.scale.setScalar(Math.max(0.02, 1 - eased));
+        group.rotation.y = eased * Math.PI * 0.4;
+      });
+      group.visible = false;
+    }
+
+    let isRunning = false;
+    let hasPlayed = false;
+    function resetSimulation() {
+      packet.visible = false;
+      packet.position.set(-3.5, 0.35, 0.3);
+      packet.scale.setScalar(1);
+      packet.rotation.set(0, 0, 0);
+      files.forEach(file => {
+        file.visible = false;
+        file.scale.setScalar(1);
+        file.rotation.set(0, 0, 0);
+      });
+      cafeWall.scale.y = 1;
+      windowMaterial.emissiveIntensity = 0.45;
+      serverLeds.forEach(led => { led.material.emissiveIntensity = 0.7; });
+      drawScreen(0);
+      setCaption(0, 'The browser is ready to ask the cafe’s server for its menu.');
+    }
+
+    async function runSimulation() {
+      if (isRunning) return;
+      isRunning = true;
+      sendButton.disabled = true;
+      sendButton.textContent = 'Sending…';
+      resetSimulation();
+
+      setCaption(0);
+      await arcGroup(packet, [-3.35, 0.38, 0.35], [3.25, 0.48, 0.25], 1450, 2.2);
+      packet.visible = false;
+
+      setCaption(1);
+      await animateFor(1500, progress => {
+        const pulse = 1 + Math.sin(progress * Math.PI * 8) * 0.018;
+        cafeWall.scale.y = pulse;
+        windowMaterial.emissiveIntensity = 0.35 + Math.abs(Math.sin(progress * Math.PI * 7)) * 1.5;
+        serverLeds.forEach((led, index) => {
+          led.material.emissiveIntensity = 0.35 + Math.abs(Math.sin(progress * Math.PI * (5 + index))) * 2;
+        });
+      });
+      cafeWall.scale.y = 1;
+      windowMaterial.emissiveIntensity = 0.45;
+
+      setCaption(2);
+      await Promise.all(files.map((file, index) => arcGroup(
+        file,
+        [3.3, 0.42, 0.52],
+        [-3.45, 0.38, 0.35],
+        1550,
+        1.5 + index * 0.15,
+        index * 260
+      )));
+
+      setCaption(3, 'The browser starts with HTML: the menu has content, but no design yet.');
+      await shrinkIntoScreen(files[0], 560);
+      drawScreen(1);
+      setCaption(3, 'CSS adds color and layout, making the menu easier to read.');
+      await shrinkIntoScreen(files[1], 560);
+      drawScreen(2);
+      setCaption(3, 'JavaScript adds the “Order now” button so the page can respond to a click.');
+      await shrinkIntoScreen(files[2], 560);
+      drawScreen(3);
+
+      isRunning = false;
+      hasPlayed = true;
+      sendButton.disabled = false;
+      sendButton.textContent = 'Replay';
+    }
+
+    function setTheme(isLight) {
+      document.body.dataset.theme = isLight ? 'light' : 'dark';
+      scene.background = new THREE.Color(isLight ? 0xdce9f7 : 0x08152a);
+      groundMaterial.color.set(isLight ? 0xb9c9d8 : 0x243750);
+      hemisphereLight.color.set(isLight ? 0xffffff : 0xe4f2ff);
+      hemisphereLight.groundColor.set(isLight ? 0x8798aa : 0x31445e);
+      sunLight.intensity = isLight ? 2.7 : 2.4;
+      pathLine.material.color.set(isLight ? 0x1785a9 : 0x57cde9);
+      themeButton.textContent = isLight ? 'Use dark mode' : 'Use light mode';
+    }
+
+    themeButton.addEventListener('click', () => {
+      setTheme(document.body.dataset.theme !== 'light');
+    });
+    sendButton.addEventListener('click', () => {
+      runSimulation().catch(error => {
+        console.error('The browser request simulation failed:', error);
+        stepDescription.textContent = 'The simulation stopped unexpectedly. Try reloading this lesson.';
+        isRunning = false;
+        sendButton.disabled = false;
+        sendButton.textContent = hasPlayed ? 'Replay' : 'Send request';
+      });
+    });
+
+    function resizeScene() {
+      const width = Math.max(1, root.clientWidth);
+      const height = Math.max(1, root.clientHeight);
+      const isNarrow = width < 620;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.fov = isNarrow ? 46 : 42;
+      camera.position.set(0, isNarrow ? 7.5 : 4.8, isNarrow ? 25 : 13.5);
+      camera.updateProjectionMatrix();
+      controls.update();
+      const horizontalView = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
+        * camera.position.distanceTo(controls.target) * camera.aspect;
+      scene.scale.x = isNarrow ? Math.min(1, horizontalView / 10.2 * 0.92) : 1;
+    }
+
+    function render() {
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    setTheme(false);
+    resizeScene();
+    window.addEventListener('resize', resizeScene);
+    renderer.setAnimationLoop(render);
+    loadNote.remove();
+  </script>
+</body>
+</html>

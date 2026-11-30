@@ -20,7 +20,7 @@
   .content { padding: 20px 16px; }
   .hero-grid, .dashboard-grid, .lab-layout, .bug-layout, .arena-layout, .landing-hero { grid-template-columns: 1fr; }
   .stats-row { grid-template-columns: repeat(2, 1fr); }
-  .module-grid, .project-grid, .career-grid, .horizon-grid, .tool-grid, .competency-grid { grid-template-columns: 1fr; }
+  .module-grid, .project-grid, .career-grid, .horizon-grid, .tool-grid, .competency-grid { grid-template-columns: minmax(0, 1fr); }
   .landing-copy h1 { font-size: 38px; }
   .landing-hero { padding: 20px 0; }
   .code-window { display: none; }
