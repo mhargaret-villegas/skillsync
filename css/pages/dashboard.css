@@ -533,9 +533,9 @@ body.light .search-trigger { color: #304d72; background: rgba(255,255,255,.8); }
 body.light .search-trigger kbd { color: #4b607b; }
 body.light .search-glyph { border-color: #607b9c; }
 body.light .search-glyph:after { background: #607b9c; }
-body.light .icon-button { color: #f5f9ff; background: linear-gradient(145deg, #5484b7, #2d5f98); }
+body.light .icon-button { color: #12335f; background: linear-gradient(145deg, #5484b7, #2d5f98); }
 body.light .profile-chevron { color: #36567f; }
-body.light .dashboard-hero { color: #fff; }
+body.light .dashboard-hero { color: #12335f; }
 body.light .progress-panel, body.light .focus-panel {
   color: #15345f;
   background: linear-gradient(130deg, rgba(235, 245, 255, .98), rgba(214, 233, 255, .98));

@@ -39,7 +39,7 @@ body.light .lesson-topic-section li,
 body.light .lesson-explainer li,
 body.light .lesson-quick-check > ol > li > p,
 body.light .lesson-quick-check details p { color: #3c587a; }
-body.light .lesson-code { color: #e8f2ff; background: #10233d; }
+body.light .lesson-code { color: #173c67; background: #10233d; }
 body.light .lesson-explainer > p strong { color: #193c66; }
 body.light .lesson-navigation { border-color: rgba(30, 94, 157, .2); }
 body.light .lesson-navigation button,
@@ -72,7 +72,11 @@ body.light .lesson-reading .lesson-topic-section li,
 body.light .lesson-reading .lesson-quick-check > ol > li > p,
 body.light .lesson-reading .module-completion li,
 body.light .lesson-reading .lesson-status-row { color: #3c587a; }
-body.light .lesson-quiz-complete { border-color: #166b4d; color: #166b4d; }
+body.light .lesson-quiz > p,
+body.light .lesson-quiz-option,
+body.light .lesson-quiz-feedback { color: #334a63; }
+body.light .lesson-quiz-question legend { color: #193c66; }
+body.light .lesson-quiz-complete { border-color: #15803d; color: #15803d; }
 
 @media (max-width: 760px) {
   .analogy-steps { gap: 4px; }

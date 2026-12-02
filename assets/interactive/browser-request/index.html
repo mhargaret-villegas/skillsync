@@ -80,11 +80,10 @@
       right: 16px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 12px;
       pointer-events: none;
     }
-    .brand-chip,
     .theme-button,
     .rotate-hint {
       border: 1px solid var(--panel-border);
@@ -92,13 +91,6 @@
       background: var(--panel);
       box-shadow: 0 8px 28px rgba(0, 0, 0, .14);
       backdrop-filter: blur(12px);
-    }
-    .brand-chip {
-      padding: 9px 13px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 750;
-      letter-spacing: .02em;
     }
     .theme-button {
       padding: 9px 12px;
@@ -226,7 +218,6 @@
       html, body { min-height: 560px; }
       #simulation { min-height: 560px; }
       .toolbar { top: 10px; left: 10px; right: 10px; }
-      .brand-chip { max-width: 58%; font-size: 11px; }
       .rotate-hint { top: 54px; }
       .caption-card {
         right: 10px;
@@ -251,7 +242,6 @@
   <main id="simulation" aria-label="Interactive 3D browser request simulation">
     <div id="scene" aria-hidden="true"></div>
     <header class="toolbar">
-      <div class="brand-chip">A page request, in 3D</div>
       <button class="theme-button" id="themeButton" type="button">Use light mode</button>
     </header>
     <div class="rotate-hint">Drag to rotate · Scroll to zoom</div>

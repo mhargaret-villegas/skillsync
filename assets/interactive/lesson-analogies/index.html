@@ -63,27 +63,17 @@
       left: 14px;
       right: 14px;
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
       gap: 10px;
       pointer-events: none;
     }
-    .brand-chip, .theme-button, .rotate-hint {
+    .theme-button, .rotate-hint {
       border: 1px solid var(--panel-border);
       color: var(--text);
       background: var(--panel);
       box-shadow: 0 8px 28px rgba(0, 0, 0, .14);
       backdrop-filter: blur(12px);
-    }
-    .brand-chip {
-      max-width: calc(100% - 130px);
-      overflow: hidden;
-      padding: 8px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 750;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
     .theme-button {
       flex: 0 0 auto;
@@ -158,7 +148,6 @@
       transform: translate(-50%, -50%);
     }
     @media (max-width: 480px) {
-      .brand-chip { max-width: calc(100% - 112px); font-size: 10px; }
       .theme-button { padding: 7px 9px; font-size: 11px; }
       .caption-card { padding: 12px 13px; }
       .caption-card p { font-size: 12px; }
@@ -173,7 +162,6 @@
     <div id="scene" aria-hidden="true"></div>
     <p class="load-note" id="loadNote" role="status">Loading the 3D analogy…</p>
     <div class="toolbar">
-      <span class="brand-chip">SkillSync · Module 01</span>
       <button class="theme-button" id="themeButton" type="button">Use light mode</button>
     </div>
     <p class="rotate-hint">Drag to rotate · Scroll to zoom</p>

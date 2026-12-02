@@ -97,8 +97,6 @@ const renderLessonContent = (lesson, index, totalLessons) => {
       </section>
       ${interactiveAnalogy ? `
         <section class="lesson-explainer lesson-simulation">
-          <h4>${escapeHtml(interactiveAnalogy.title)}</h4>
-          <p>${escapeHtml(interactiveAnalogy.description)}</p>
           <iframe
             class="lesson-simulation-frame ${frameClass}"
             src="${escapeHtml(interactiveAnalogy.src)}"
