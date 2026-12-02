@@ -1,4 +1,5 @@
 import { module01Lessons } from '../data/module-01-lessons.js';
+import { getModule01LessonId, getModule01ResumeLessonIndex, isModule01LessonComplete, isModule01LessonUnlocked } from './lesson-progress.js';
 
 ﻿export function bindPageInteractions(main,state,save,navigate){
  main.querySelectorAll('[data-route]').forEach(el=>el.addEventListener('click',()=>navigate(el.dataset.route)));
@@ -9,23 +10,81 @@ import { module01Lessons } from '../data/module-01-lessons.js';
  const completedLessons = Array.isArray(state.completed) ? state.completed : [];
  const readLessons = Array.isArray(state.readLessons) ? state.readLessons : [];
  const passedQuizzes = Array.isArray(state.passedQuizzes) ? state.passedQuizzes : [];
+ const moduleTotal = module01Lessons.length;
+ const lessonIds = module01Lessons.map((_,index)=>getModule01LessonId(index));
+ state.completed = completedLessons;
  state.readLessons = readLessons;
  state.passedQuizzes = passedQuizzes;
- const isLessonComplete = (lessonId,index) => completedLessons.includes(lessonId)
-  && (index !== 0 || (readLessons.includes(lessonId) && passedQuizzes.includes(lessonId)));
+ const isLessonComplete = lessonId => isModule01LessonComplete(state,lessonId);
+ const isLessonUnlocked = index => isModule01LessonUnlocked(state,index);
+ let activeModuleFilter='all';
+ const getCurrentLesson = () => {
+  const element=main.querySelector('.lesson-reading[data-lesson-index]');
+  if(!element) return null;
+  const index=Number(element.dataset.lessonIndex);
+  const lessonId=element.dataset.lessonId;
+  return Number.isInteger(index) && lessonIds[index]===lessonId ? { element,index,lessonId } : null;
+ };
+ const applyModuleFilter = () => {
+  main.querySelectorAll('[data-module-filter]').forEach(button=>{
+   const active=button.dataset.moduleFilter===activeModuleFilter;
+   button.classList.toggle('active',active);
+   button.setAttribute('aria-pressed',String(active));
+  });
+  const cards=[...main.querySelectorAll('[data-module-card]')];
+  if(activeModuleFilter==='completed'){
+   cards.forEach(card=>{
+    const completed=card.dataset.moduleCompleted==='true';
+    card.hidden=!completed;
+    card.querySelectorAll('[data-lesson-link]').forEach(link=>link.hidden=!completed);
+   });
+  }else{
+   main.querySelectorAll('[data-lesson-link]').forEach(button=>{
+    button.hidden=activeModuleFilter==='in-progress' && button.dataset.lessonProgress!=='in-progress';
+   });
+   cards.forEach(card=>{
+    const lessonLinks=[...card.querySelectorAll('[data-lesson-link]')];
+    card.hidden=activeModuleFilter==='in-progress' && !lessonLinks.some(link=>!link.hidden);
+   });
+  }
+  const emptyMessage=main.querySelector('[data-module-filter-empty]');
+  if(emptyMessage){
+   const hasVisibleCard=cards.some(card=>!card.hidden);
+   emptyMessage.hidden=activeModuleFilter==='all' || hasVisibleCard;
+   emptyMessage.textContent=activeModuleFilter==='completed'
+    ? 'No modules completed as of the moment.'
+    : 'No lessons are currently in progress.';
+  }
+ };
+ main.querySelectorAll('[data-module-filter]').forEach(button=>button.addEventListener('click',()=>{
+  const requestedFilter=button.dataset.moduleFilter;
+  if(['all','in-progress','completed'].includes(requestedFilter)){
+   activeModuleFilter=requestedFilter;
+   applyModuleFilter();
+  }
+ }));
+ main.querySelectorAll('[data-resume-lesson]').forEach(button=>button.addEventListener('click',()=>{
+  const lessonIndex=Number(button.dataset.resumeLesson);
+  if(Number.isInteger(lessonIndex) && isLessonUnlocked(lessonIndex)){
+   navigate('moduleLesson',{lessonIndex});
+  }
+ }));
  const updateModuleProgress = () => {
-  const moduleTotal = module01Lessons.length;
-  const lessonIds = module01Lessons.map((_,index)=>`module-01-lesson-${String(index+1).padStart(2,'0')}`);
-  const completedCount = lessonIds.filter((id,index)=>isLessonComplete(id,index)).length;
+  const completedCount = lessonIds.filter(id=>isLessonComplete(id)).length;
   const percentage = moduleTotal ? Math.round(completedCount / moduleTotal * 100) : 0;
+  const moduleOneComplete = moduleTotal > 0 && completedCount === moduleTotal;
+  const inProgressIndex = moduleOneComplete ? -1 : getModule01ResumeLessonIndex(state);
+  const getLessonProgress = (lessonId,index) => isLessonComplete(lessonId)
+   ? 'completed'
+   : index===inProgressIndex ? 'in-progress' : 'not-started';
   const completedObjectives = module01Lessons.reduce((total,lesson,index)=>
-   total + (isLessonComplete(lessonIds[index],index) ? lesson.objectives.length : 0),0);
+   total + (isLessonComplete(lessonIds[index]) ? lesson.objectives.length : 0),0);
   const estimatedMinutes = module01Lessons.reduce((total,lesson,index)=>{
-   if(!isLessonComplete(lessonIds[index],index)) return total;
+   if(!isLessonComplete(lessonIds[index])) return total;
    const lessonMinutes = Number.parseInt(lesson.time,10);
    return total + (Number.isFinite(lessonMinutes) ? lessonMinutes : 0);
   },0);
-  const completedProjects = isLessonComplete(lessonIds[moduleTotal-1],moduleTotal-1) ? 1 : 0;
+  const completedProjects = isLessonComplete(lessonIds[moduleTotal-1]) ? 1 : 0;
   const learningTime = estimatedMinutes >= 60
    ? `${Math.floor(estimatedMinutes/60)}h${estimatedMinutes%60 ? ` ${estimatedMinutes%60}m` : ''}`
    : `${estimatedMinutes}m`;
@@ -40,15 +99,13 @@ import { module01Lessons } from '../data/module-01-lessons.js';
    main.querySelector('[data-dashboard-learning-time]').textContent=learningTime;
    main.querySelectorAll('[data-progress-lesson]').forEach(marker=>{
     const index=Number(marker.dataset.progressLesson);
-    marker.classList.toggle('is-complete',Boolean(lessonIds[index] && completedLessons.includes(lessonIds[index])));
+    marker.classList.toggle('is-complete',Boolean(lessonIds[index] && isLessonComplete(lessonIds[index])));
    });
   }
   const moduleContainer = main.querySelector('[data-module-total]');
   main.querySelectorAll('[data-module-progress-fill]').forEach(fill=>fill.style.width=`${percentage}%`);
   main.querySelectorAll('[data-module-lesson-progress]').forEach(count=>count.textContent=`${completedCount} of ${moduleTotal} lessons completed`);
   main.querySelectorAll('[data-module-progress-label]').forEach(label=>label.textContent=`${percentage}% complete`);
-  const firstLessonComplete = isLessonComplete(lessonIds[0],0);
-  const moduleOneComplete = moduleTotal > 0 && completedCount === moduleTotal;
   main.querySelectorAll('[data-module-gate]').forEach(gate=>{
    const locked=!moduleOneComplete;
    const summary=gate.querySelector('summary');
@@ -77,48 +134,74 @@ import { module01Lessons } from '../data/module-01-lessons.js';
     const lessonLink=status.closest('[data-lesson-link]');
     const owner=status.closest('[data-lesson-id]');
     const index=lessonLink ? Number(lessonLink.dataset.openLesson) : Number(owner && owner.dataset.lessonIndex);
-    const locked=lessonLink && index>0 && !firstLessonComplete;
-    status.textContent=locked?'Locked · Finish Lesson 01 first':isLessonComplete(lessonId,index)?'Completed':index===0 && readLessons.includes(lessonId)?'Read · Quiz pending':'Not completed';
+    const locked=lessonLink && !isLessonUnlocked(index);
+    const progress=getLessonProgress(lessonId,index);
+    const inProgress=Number.isInteger(index) && index===inProgressIndex;
+    const previousLessonNumber=String(index).padStart(2,'0');
+    status.textContent=locked
+     ? `Locked · Finish Lesson ${previousLessonNumber} first`
+     : progress==='completed'
+      ? 'Completed'
+      : inProgress
+       ? readLessons.includes(lessonId)?'In progress · Quiz pending':'In progress'
+       : 'Not started';
    }
   });
   main.querySelectorAll('[data-lesson-link]').forEach(button=>{
-   const locked=Number(button.dataset.openLesson)>0 && !firstLessonComplete;
+   const index=Number(button.dataset.openLesson);
+   const lessonId=lessonIds[index];
+   const locked=!isLessonUnlocked(index);
    button.disabled=Boolean(locked);
    button.setAttribute('aria-disabled',String(Boolean(locked)));
    button.dataset.lessonLocked=String(Boolean(locked));
+   button.dataset.lessonProgress=locked?'locked':getLessonProgress(lessonId,index);
   });
+  main.querySelectorAll('[data-module-card]').forEach(card=>{
+   const lessonLinks=[...card.querySelectorAll('[data-lesson-link]')];
+   card.dataset.moduleCompleted=String(lessonLinks.length>0 && lessonLinks.every(link=>link.dataset.lessonProgress==='completed'));
+  });
+  applyModuleFilter();
+  const activeLesson=main.querySelector('.lesson-reading[data-lesson-index]');
+  const activeLessonIndex=activeLesson ? Number(activeLesson.dataset.lessonIndex) : -1;
+  const activeLessonComplete=activeLessonIndex>=0 && isLessonComplete(lessonIds[activeLessonIndex]);
   main.querySelectorAll('.lesson-navigation [data-open-lesson]').forEach(button=>{
    const targetIndex=Number(button.dataset.openLesson);
    const isBoundary=targetIndex<0 || targetIndex>=moduleTotal;
-   const locked=targetIndex>0 && !firstLessonComplete;
+   const locked=targetIndex>activeLessonIndex && !activeLessonComplete;
    button.disabled=isBoundary || locked;
   });
   main.querySelectorAll('[data-lesson-complete]').forEach(button=>{
    const lesson=(button.closest('[data-lesson-id]') || {}).dataset;
-   const lessonIndex=lesson ? Number(lesson.lessonIndex) : -1;
-   const isComplete=lesson && isLessonComplete(lesson.lessonId,lessonIndex);
-   button.disabled=lessonIndex===0;
-   button.textContent=isComplete?'Completed ✓':lessonIndex===0?'Finish the quick check to complete':'Mark complete';
+   const isComplete=lesson && isLessonComplete(lesson.lessonId);
+   button.disabled=true;
+   button.textContent=isComplete?'Completed ✓':'Finish the quiz to complete';
    button.setAttribute('aria-pressed',String(Boolean(isComplete)));
   });
   const markReadButton=main.querySelector('[data-mark-lesson-read]');
   const quizForm=main.querySelector('[data-lesson-quiz]');
-  if(markReadButton && quizForm){
-   const lessonId='module-01-lesson-01';
-   const hasBeenRead=readLessons.includes(lessonId);
-   const quizPassed=passedQuizzes.includes(lessonId);
+  const activeLessonId=activeLesson && activeLesson.dataset.lessonId;
+  if(markReadButton && quizForm && activeLessonId && activeLessonIndex>=0){
+   const lessonNumber=String(activeLessonIndex+1).padStart(2,'0');
+   const nextTarget=activeLessonIndex<moduleTotal-1
+    ? `Lesson ${String(activeLessonIndex+2).padStart(2,'0')}`
+    : 'Module 02';
+   const hasBeenRead=readLessons.includes(activeLessonId);
+   const quizPassed=passedQuizzes.includes(activeLessonId);
    markReadButton.disabled=hasBeenRead;
    markReadButton.textContent=hasBeenRead?'Lesson marked as read ✓':'Mark as read';
-   main.querySelector('[data-lesson-read-status]').textContent=hasBeenRead?'Lesson 01 marked as read. You can answer the questions below.':'Not marked as read';
+   main.querySelector('[data-lesson-read-status]').textContent=hasBeenRead?`Lesson ${lessonNumber} marked as read. You can answer the questions below.`:'Not marked as read';
    quizForm.querySelectorAll('input[type="radio"]').forEach(input=>{
     input.disabled=!hasBeenRead || quizPassed;
    });
    quizForm.querySelector('[data-submit-lesson-quiz]').disabled=!hasBeenRead || quizPassed;
+   const quizCompleteIcon=quizForm.querySelector('[data-lesson-quiz-complete]');
+   if(quizCompleteIcon) quizCompleteIcon.hidden=!isLessonComplete(activeLessonId);
+   const questionCount=quizForm.querySelectorAll('.lesson-quiz-question').length;
    main.querySelector('[data-lesson-quiz-feedback]').textContent=quizPassed
-    ? 'Correct! Lesson 01 is complete. Lesson 02 is now unlocked.'
+    ? `Correct! Lesson ${lessonNumber} is complete. ${nextTarget} is now unlocked.`
     : hasBeenRead
-     ? 'Answer all questions correctly to unlock Lesson 02.'
-     : 'Mark Lesson 01 as read to begin the quick check.';
+     ? `Answer all ${questionCount} questions correctly to unlock ${nextTarget}.`
+     : `Mark Lesson ${lessonNumber} as read to begin the quiz.`;
   }
  };
  updateModuleProgress();
@@ -131,8 +214,9 @@ import { module01Lessons } from '../data/module-01-lessons.js';
   }));
   const markReadButton=main.querySelector('[data-mark-lesson-read]');
   if(markReadButton) markReadButton.addEventListener('click',()=>{
-   const lessonId='module-01-lesson-01';
-   if(!readLessons.includes(lessonId)) readLessons.push(lessonId);
+   const lesson=getCurrentLesson();
+   if(!lesson || !isLessonUnlocked(lesson.index) || readLessons.includes(lesson.lessonId)) return;
+   readLessons.push(lesson.lessonId);
    state.readLessons=readLessons;
    updateModuleProgress();
    save();
@@ -141,37 +225,43 @@ import { module01Lessons } from '../data/module-01-lessons.js';
   if(lessonQuiz) lessonQuiz.addEventListener('submit',event=>{
    event.preventDefault();
    const form=event.currentTarget;
-   const questions=module01Lessons[0].quiz;
-   const answers=questions.map((_,index)=>form.querySelector(`input[name="lesson-01-question-${index}"]:checked`));
+   const lesson=getCurrentLesson();
    const feedback=main.querySelector('[data-lesson-quiz-feedback]');
+   if(!lesson || !isLessonUnlocked(lesson.index)){
+    feedback.textContent='Complete the previous lesson before taking this quiz.';
+    return;
+   }
+   const lessonNumber=String(lesson.index+1).padStart(2,'0');
+   if(!readLessons.includes(lesson.lessonId)){
+    feedback.textContent=`Mark Lesson ${lessonNumber} as read before taking the quiz.`;
+    return;
+   }
+   const questions=[...form.querySelectorAll('.lesson-quiz-question')];
+   if(!questions.length){
+    feedback.textContent='This lesson does not have any quiz questions configured.';
+    return;
+   }
+   const answers=questions.map(question=>question.querySelector('input[type="radio"]:checked'));
    if(answers.some(answer=>!answer)){
     feedback.textContent=`Please answer all ${questions.length} questions before submitting.`;
     return;
    }
    if(answers.some(answer=>answer.dataset.correct!=='true')){
-    feedback.textContent='Some answers are incorrect. Review Lesson 01 and try again.';
+    feedback.textContent=`Some answers are incorrect. Review Lesson ${lessonNumber} and try again.`;
     return;
    }
-   const lessonId='module-01-lesson-01';
-   if(!passedQuizzes.includes(lessonId)) passedQuizzes.push(lessonId);
-   if(!completedLessons.includes(lessonId)) completedLessons.push(lessonId);
+   if(!passedQuizzes.includes(lesson.lessonId)) passedQuizzes.push(lesson.lessonId);
+   if(!completedLessons.includes(lesson.lessonId)) completedLessons.push(lesson.lessonId);
    state.readLessons=readLessons;
    state.passedQuizzes=passedQuizzes;
    state.completed=completedLessons;
    updateModuleProgress();
+   const nextTarget=lesson.index<moduleTotal-1
+    ? `Lesson ${String(lesson.index+2).padStart(2,'0')}`
+    : 'Module 02';
+   feedback.textContent=`Correct! Lesson ${lessonNumber} is complete. ${nextTarget} is now unlocked.`;
    save();
   });
-  main.querySelectorAll('[data-lesson-complete]').forEach(button=>button.addEventListener('click',()=>{
-   const lesson=button.closest('[data-lesson-id]');
-   if(!lesson) return;
-   const lessonId=lesson.dataset.lessonId;
-   const index=completedLessons.indexOf(lessonId);
-   if(index===-1) completedLessons.push(lessonId);
-   else completedLessons.splice(index,1);
-   state.completed=completedLessons;
-   updateModuleProgress();
-   save();
-  }));
  }
  if(document.getElementById('runCode')){ const run=()=>{const h=document.getElementById('htmlCode').value,c=document.getElementById('cssCode').value,j=document.getElementById('jsCode').value;document.getElementById('codePreview').srcdoc=`<!doctype html><html><head><style>${c}</style></head><body>${h}<script>${j}<\/script></body></html>`};document.getElementById('runCode').addEventListener('click',run);run(); }
  if(document.getElementById('checkBug')) document.getElementById('checkBug').onclick=()=>{const code=document.getElementById('bugCode').value;const solved=code.includes('querySelector("#greet")')||code.includes("querySelector('#greet')");const box=document.getElementById('bugFeedback');box.innerHTML=solved?'<strong style="color:#60dcb4">Bug fixed ✓</strong><p style="font-size:10px;color:var(--muted)">Correct selector targeting is the key.</p>':'<strong style="color:#ed7e98">Try again</strong><p style="font-size:10px;color:var(--muted)">The button ID is missing a selector prefix.</p>';if(solved){state.xp+=25;save();}};

@@ -31,7 +31,7 @@ body.light .search-box {
 body.light .nav-item { color: #606781; }
 body.light .nav-item:hover,
 body.light .nav-item.active { color: #171a35; }
-body.light .eyebrow { color: #6673ba; }
+body.light .eyebrow { color: #4f5f98; }
 body.light .mission-code,
 body.light .bug-editor,
 body.light .code-editors textarea,
@@ -53,8 +53,17 @@ body.light .path-node.locked { opacity: 0.68; }
 body.light .search-box input,
 body.light .search-box button,
 body.light .search-result { color: #17365b; }
-body.light .search-box input::placeholder { color: #60738e; }
+body.light .search-box input::placeholder { color: #4b607b; }
 body.light .search-result { border-bottom-color: rgba(62, 99, 145, 0.16); }
 body.light .progress-track { background: rgba(53, 89, 132, 0.14); }
 body.light .badge-ring:before { background: rgba(238, 242, 255, .96); }
+body.light .welcome h1 span { color: #35588b; }
+body.light .landing-copy h1 span {
+  color: #35588b;
+  background-image: linear-gradient(90deg, #35588b, #08758f);
+}
+body.light .activity-icon { color: #35588b; }
+body.light .breadcrumbs b { color: #52647f; }
+body.light .focus-current-lesson,
+body.light .focus-lesson-title { color: #24496f; }
 

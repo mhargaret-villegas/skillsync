@@ -1,9 +1,17 @@
 let client;
 
+function getConfigurationEndpoint() {
+  const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  const isLiveServer = window.location.protocol === 'http:'
+    && isLocalHost
+    && ['5500', '5501'].includes(window.location.port);
+  return isLiveServer ? 'http://127.0.0.1:8000/api/config' : '/api/config';
+}
+
 export async function initializeSupabase() {
   let response;
   try {
-    response = await fetch('/api/config', { cache: 'no-store' });
+    response = await fetch(getConfigurationEndpoint(), { cache: 'no-store' });
   } catch (error) {
     throw new Error(`Could not load Supabase configuration from the SkillSync server. ${error.message}`);
   }

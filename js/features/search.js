@@ -1,4 +1,5 @@
 import { learningModules } from '../data/learning-modules.js';
+import { isModule01Complete, isModule01LessonUnlocked } from './lesson-progress.js';
 
 const searchPages = [
   ['Dashboard','dashboard'],['SkillPath','skillpath'],['Learning Modules','modules'],
@@ -8,20 +9,22 @@ const searchPages = [
   ['Developer Toolkit','toolkit']
 ];
 
-function isLessonComplete(state,index){
-  const lessonId=`module-01-lesson-${String(index+1).padStart(2,'0')}`;
-  const completed=Array.isArray(state.completed) ? state.completed : [];
-  if(!completed.includes(lessonId)) return false;
-  if(index!==0) return true;
-  const readLessons=Array.isArray(state.readLessons) ? state.readLessons : [];
-  const passedQuizzes=Array.isArray(state.passedQuizzes) ? state.passedQuizzes : [];
-  return readLessons.includes(lessonId) && passedQuizzes.includes(lessonId);
+function isEntryLocked(entry,state){
+  if(entry.kind==='lesson') return !isModule01LessonUnlocked(state,entry.lessonIndex);
+  if(entry.kind==='module') return entry.moduleNumber!=='01' && !isModule01Complete(state);
+  return false;
 }
 
-function getSearchEntries(state){
+function getLockMessage(entry){
+  if(entry.kind==='lesson'){
+    const previousLesson=String(entry.lessonIndex).padStart(2,'0');
+    return `Complete Lesson ${previousLesson} to unlock.`;
+  }
+  return 'Complete all Module 01 lessons to unlock.';
+}
+
+function getSearchEntries(){
   const curriculum=learningModules[0].curriculum;
-  const firstLessonComplete=isLessonComplete(state,0);
-  const moduleOneComplete=curriculum.every((_,index)=>isLessonComplete(state,index));
   const pages=searchPages.map(([label,route])=>({
     kind:'page',
     label,
@@ -33,8 +36,6 @@ function getSearchEntries(state){
     label:`Module ${module.number}: ${module.title}`,
     route:'modules',
     moduleNumber:module.number,
-    locked:module.number!=='01' && !moduleOneComplete,
-    lockMessage:'Complete all Module 01 lessons to unlock.',
     searchText:[module.number,module.title,module.description,module.topic,module.definition,module.analogy].join(' ').toLowerCase()
   }));
   const lessons=curriculum.map((lesson,index)=>{
@@ -44,8 +45,6 @@ function getSearchEntries(state){
       label:`Lesson ${lessonNumber}: ${lesson.title}`,
       route:'moduleLesson',
       lessonIndex:index,
-      locked:index>0 && !firstLessonComplete,
-      lockMessage:'Complete Lesson 01 to unlock.',
       searchText:`Lesson ${lessonNumber} ${JSON.stringify(lesson)}`.toLowerCase()
     };
   });
@@ -65,6 +64,7 @@ export function initSearch(navigate,state){
   }
 
   function openSearchEntry(entry){
+    if(isEntryLocked(entry,state)) return;
     closeSearch();
     if(entry.kind==='lesson'){
       navigate(entry.route,{lessonIndex:entry.lessonIndex});
@@ -87,7 +87,7 @@ export function initSearch(navigate,state){
     searchResults.replaceChildren();
     if(!query) return;
 
-    const results=getSearchEntries(state).filter(entry=>entry.searchText.includes(query)).slice(0,15);
+    const results=getSearchEntries().filter(entry=>entry.searchText.includes(query)).slice(0,15);
     if(!results.length){
       const emptyMessage=document.createElement('p');
       emptyMessage.className='search-empty';
@@ -97,18 +97,19 @@ export function initSearch(navigate,state){
     }
 
     results.forEach(entry=>{
+      const locked=isEntryLocked(entry,state);
       const button=document.createElement('button');
       button.type='button';
       button.className='search-result';
-      button.disabled=Boolean(entry.locked);
-      button.title=entry.locked ? entry.lockMessage : entry.label;
-      if(entry.locked) button.setAttribute('aria-label',`${entry.label}. ${entry.lockMessage}`);
+      button.disabled=locked;
+      button.title=locked ? getLockMessage(entry) : entry.label;
+      if(locked) button.setAttribute('aria-label',`${entry.label}. ${getLockMessage(entry)}`);
       const label=document.createElement('span');
       label.textContent=entry.label;
       const status=document.createElement('span');
       status.className='search-result-status';
-      status.textContent=entry.locked ? 'Locked' : '→';
-      if(!entry.locked) status.setAttribute('aria-hidden','true');
+      status.textContent=locked ? 'Locked' : '→';
+      if(!locked) status.setAttribute('aria-hidden','true');
       button.append(label,status);
       button.addEventListener('click',()=>openSearchEntry(entry));
       searchResults.append(button);

@@ -23,6 +23,19 @@ Open `http://127.0.0.1:8000`, create an account, and sign in. Use the same email
 
 When an account has no saved row, SkillSync starts with an empty state and asks whether to import the old `skillsyncState` saved in that browser. Each learner's state is stored in their own Supabase row.
 
+Module 01 lessons unlock in order. Mark each lesson as read and pass its quiz to unlock the next; completing the final lesson unlocks Module 02. The dashboard's Today's Learning Focus resumes the first incomplete lesson and tracks its read and quiz steps.
+
+### Use VS Code Live Server
+
+Live Server serves the page files but does not provide SkillSync's `/api/config` endpoint. Keep the Node server running in one terminal:
+
+```powershell
+cd C:\WebDev\skillsync
+node --env-file=.env server.mjs
+```
+
+Then open `index.html` with Live Server as usual. On localhost ports other than `8000`, SkillSync loads its configuration from the Node server at `http://127.0.0.1:8000`. The local server allows this request from the standard Live Server origins on ports `5500` and `5501`. If you use email-confirmation links, add the Live Server URL you use to Supabase Authentication's allowed redirect URLs.
+
 ## Deploy SkillSync to Vercel
 
 The local `server.mjs` runs on your PC; Vercel uses [`api/config.js`](./api/config.js) to provide the Supabase configuration endpoint.

@@ -12,6 +12,22 @@ const renderCode = lines => `<pre class="lesson-code"><code>${escapeHtml(lines.j
 
 const lessonId = index => `module-01-lesson-${String(index + 1).padStart(2, '0')}`;
 
+const getQuizQuestions = lesson => {
+  if (Array.isArray(lesson.quiz)) return lesson.quiz;
+
+  const checks = Array.isArray(lesson.checks) ? lesson.checks : [];
+  return checks.map((check, index) => {
+    const distractors = [...new Set(checks
+      .filter((_, checkIndex) => checkIndex !== index)
+      .map(item => item.answer)
+      .filter(answer => answer !== check.answer))].slice(0, 2);
+    const baseOptions = [check.answer, ...distractors];
+    const shift = index % baseOptions.length;
+    const options = [...baseOptions.slice(shift), ...baseOptions.slice(0, shift)];
+    return { question: check.question, options, answer: options.indexOf(check.answer) };
+  });
+};
+
 const renderLessonLink = (lesson, index) => `
   <button type="button" class="module-lesson-link" data-open-lesson="${index}" data-lesson-link data-lesson-id="${lessonId(index)}">
     <span class="module-lesson-number">Lesson ${String(index + 1).padStart(2, '0')}</span>
@@ -23,6 +39,12 @@ const renderLessonLink = (lesson, index) => `
 const renderLessonContent = (lesson, index, totalLessons) => {
   const interactiveAnalogy = lesson.simulation || lesson.analogy3d;
   const frameClass = lesson.analogy3d ? 'lesson-analogy3d-frame' : 'lesson-simulation-frame';
+  const questions = getQuizQuestions(lesson);
+  const lessonNumber = String(index + 1).padStart(2, '0');
+  const nextLessonNumber = String(index + 2).padStart(2, '0');
+  const stepTwoTitle = index < totalLessons - 1
+    ? `Step 2 — Answer the questions to unlock Lesson ${nextLessonNumber}`
+    : 'Step 2 — Answer the questions to complete Module 01';
   return `
   <article class="lesson-reading" data-lesson-id="${lessonId(index)}" data-lesson-index="${index}" data-module-total="${totalLessons}">
     <header class="lesson-page-heading">
@@ -100,45 +122,31 @@ const renderLessonContent = (lesson, index, totalLessons) => {
         <p><strong>Expected result:</strong> ${escapeHtml(lesson.activity.expected)}</p>
         <p><strong>Hint:</strong> ${escapeHtml(lesson.activity.hint)}</p>
       </section>
-      ${lesson.quiz ? `
-        <section class="lesson-explainer lesson-summary">
-          <h4>Lesson Summary</h4>
-          <p>${escapeHtml(lesson.summary)}</p>
-        </section>
-        <section class="lesson-explainer lesson-read-step">
-          <h4>Step 1 — Mark Lesson 01 as read</h4>
-          <p>Read the lesson, then mark it as read before answering the questions.</p>
-          <button type="button" class="lesson-complete-button" data-mark-lesson-read>Mark as read</button>
-          <p class="lesson-read-status" data-lesson-read-status aria-live="polite">Not marked as read</p>
-        </section>
-        <form class="lesson-explainer lesson-quick-check lesson-quiz" data-lesson-quiz novalidate>
-          <h4>Step 2 — Answer the questions to unlock Lesson 02</h4>
-          <p>Answer every question correctly. You can try again if you need to review the lesson.</p>
-          ${lesson.quiz.map((question,questionIndex) => `
-            <fieldset class="lesson-quiz-question">
-              <legend>${questionIndex + 1}. ${escapeHtml(question.question)}</legend>
-              ${question.options.map((option,optionIndex) => `
-                <label class="lesson-quiz-option">
-                  <input type="radio" name="lesson-01-question-${questionIndex}" value="${optionIndex}" data-correct="${optionIndex === question.answer}" required>
-                  <span>${escapeHtml(option)}</span>
-                </label>`).join('')}
-            </fieldset>`).join('')}
-          <button type="submit" class="lesson-complete-button" data-submit-lesson-quiz>Check answers</button>
-          <p class="lesson-quiz-feedback" data-lesson-quiz-feedback role="status" aria-live="polite">Mark Lesson 01 as read to begin the quick check.</p>
-        </form>` : `
-        <section class="lesson-explainer lesson-quick-check">
-          <h4>Quick Check</h4>
-          <ol>${lesson.checks.map(check => `
-            <li>
-              <p>${escapeHtml(check.question)}</p>
-              <details><summary>Reveal answer</summary><p>${escapeHtml(check.answer)}</p></details>
-            </li>`).join('')}
-          </ol>
-        </section>
-        <section class="lesson-explainer lesson-summary">
-          <h4>Lesson Summary</h4>
-          <p>${escapeHtml(lesson.summary)}</p>
-        </section>`}
+      <section class="lesson-explainer lesson-summary">
+        <h4>Lesson Summary</h4>
+        <p>${escapeHtml(lesson.summary)}</p>
+      </section>
+      <section class="lesson-explainer lesson-read-step">
+        <h4>Step 1 — Mark Lesson ${lessonNumber} as read</h4>
+        <p>Read the lesson, then mark it as read before answering the questions.</p>
+        <button type="button" class="lesson-complete-button" data-mark-lesson-read>Mark as read</button>
+        <p class="lesson-read-status" data-lesson-read-status aria-live="polite">Not marked as read</p>
+      </section>
+      <form class="lesson-explainer lesson-quiz" data-lesson-quiz novalidate>
+        <h4 class="lesson-quiz-heading">${stepTwoTitle}<span class="lesson-quiz-complete" data-lesson-quiz-complete role="img" aria-label="Quiz passed" hidden>✓</span></h4>
+        <p>Answer every question correctly. You can try again if you need to review the lesson.</p>
+        ${questions.map((question, questionIndex) => `
+          <fieldset class="lesson-quiz-question">
+            <legend>${questionIndex + 1}. ${escapeHtml(question.question)}</legend>
+            ${question.options.map((option, optionIndex) => `
+              <label class="lesson-quiz-option">
+                <input type="radio" name="lesson-${index + 1}-question-${questionIndex}" value="${optionIndex}" data-correct="${optionIndex === question.answer}" required>
+                <span>${escapeHtml(option)}</span>
+              </label>`).join('')}
+          </fieldset>`).join('')}
+        <button type="submit" class="lesson-complete-button" data-submit-lesson-quiz>Check answers</button>
+        <p class="lesson-quiz-feedback" data-lesson-quiz-feedback role="status" aria-live="polite">Mark Lesson ${lessonNumber} as read to begin the quiz.</p>
+      </form>
       ${lesson.completion ? `
         <section class="lesson-explainer module-completion">
           <h4>Module Completion</h4>
@@ -151,8 +159,8 @@ const renderLessonContent = (lesson, index, totalLessons) => {
           <ul>${lesson.completion.criteria.map(criterion => `<li>${escapeHtml(criterion)}</li>`).join('')}</ul>
           <p class="lesson-next-module">${escapeHtml(lesson.completion.next)}</p>
         </section>` : ''}
-      <nav class="lesson-navigation" aria-label="Lesson navigation">
-        <button type="button" data-open-lesson="${index - 1}" ${index === 0 ? 'disabled' : ''}>← Previous lesson</button>
+      <nav class="lesson-navigation ${index === 0 ? 'lesson-navigation--first' : ''}" aria-label="Lesson navigation">
+        ${index > 0 ? `<button type="button" data-open-lesson="${index - 1}">← Previous lesson</button>` : ''}
         <button type="button" data-open-lesson="${index + 1}" ${index === totalLessons - 1 ? 'disabled' : ''}>Next lesson →</button>
       </nav>
     </div>
@@ -165,12 +173,13 @@ export const skillpath = () => `
 ${[
 ['01','Web Foundations','Not started','Learn how browsers, HTML, CSS and JavaScript work together.','0%'],['02','HTML5 Structure','Not started','Build meaningful and accessible page structures.','0%'],['03','CSS3 Styling','Not started','Create consistent visual systems and polished interfaces.','0%'],['04','CSS Layout','Locked','Master Flexbox and CSS Grid layouts.','0%'],['05','Responsive Design','Locked','Adapt interfaces across mobile, tablet and desktop.','0%'],['06','JavaScript','Locked','Add variables, logic, functions and DOM interaction.','0%'],['07','Git & GitHub','Locked','Track changes and publish your work.','0%'],['08','Frontend Capstone','Locked','Combine skills in an independent portfolio project.','0%']
 ].map(n=>`<article class="path-node glass ${n[2].toLowerCase()}"><div class="node-top"><span class="node-number">${n[0]}</span><span class="node-status">${n[2]}</span></div><h3>${n[1]}</h3><p>${n[3]}</p><div class="progress-track"><div class="progress-fill" style="width:${n[4]}"></div></div></article>`).join('')}
-</div></div>`;
+</div></div>
+`;
 
 export const modules = () => `
-<div class="page-title"><div><div class="eyebrow">Interactive curriculum</div><h1>Learning Modules</h1><p>Start with a clear explanation, connect it to everyday life, then practice the idea.</p></div><div class="filter-row"><button class="filter-chip active">All</button><button class="filter-chip">In Progress</button><button class="filter-chip">Completed</button></div></div>
+<div class="page-title"><div><div class="eyebrow">Interactive curriculum</div><h1>Learning Modules</h1><p>Start with a clear explanation, connect it to everyday life, then practice the idea.</p></div><div class="filter-row" role="group" aria-label="Filter lessons"><button type="button" class="filter-chip active" data-module-filter="all" aria-pressed="true">All</button><button type="button" class="filter-chip" data-module-filter="in-progress" aria-pressed="false">In Progress</button><button type="button" class="filter-chip" data-module-filter="completed" aria-pressed="false">Completed</button></div></div>
 <div class="module-grid">${learningModules.map(m=>`
-  <article class="module-card glass" data-module-number="${m.number}" ${m.curriculum ? `data-module-total="${m.curriculum.length}"` : ''}>
+  <article class="module-card glass" data-module-card data-module-number="${m.number}" ${m.curriculum ? `data-module-total="${m.curriculum.length}"` : ''}>
     <div class="eyebrow">Module ${m.number}</div>
     <div class="module-card-title-row">
       <h3>${m.title}</h3>
@@ -199,7 +208,8 @@ export const modules = () => `
           <button class="secondary-button lesson-practice" data-route="codelab">Practice in CodeLab →</button>`}
       </div>
     </details>
-  </article>`).join('')}</div>`;
+  </article>`).join('')}</div>
+<p class="module-filter-empty" data-module-filter-empty hidden aria-live="polite"></p>`;
 
 export const moduleLesson = ({ lessonIndex = 0 } = {}) => {
   const module = learningModules[0];

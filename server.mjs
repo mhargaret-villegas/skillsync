@@ -9,6 +9,12 @@ const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT || 8000);
 const SUPABASE_URL = process.env.SUPABASE_URL || '';
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
+const LIVE_SERVER_ORIGINS = new Set([
+  'http://localhost:5500',
+  'http://localhost:5501',
+  'http://127.0.0.1:5500',
+  'http://127.0.0.1:5501'
+]);
 const CONTENT_TYPES = new Map([
   ['.css', 'text/css; charset=utf-8'],
   ['.html', 'text/html; charset=utf-8'],
@@ -49,6 +55,12 @@ function isPrivilegedSupabaseKey(key) {
 }
 
 function handleConfigRequest(request, response) {
+  const origin = request.headers.origin;
+  if (LIVE_SERVER_ORIGINS.has(origin)) {
+    response.setHeader('Access-Control-Allow-Origin', origin);
+    response.setHeader('Vary', 'Origin');
+  }
+
   if (request.method !== 'GET') {
     response.setHeader('Allow', 'GET');
     sendJson(response, 405, { error: 'Only GET is supported for /api/config.' });

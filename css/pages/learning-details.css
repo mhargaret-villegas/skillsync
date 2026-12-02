@@ -141,6 +141,7 @@
   padding-top: 10px;
   border-top: 1px solid rgba(115, 181, 255, .2);
 }
+.lesson-navigation--first { justify-content: flex-end; }
 .lesson-navigation button,
 .lesson-complete-button {
   padding: 8px 12px;
@@ -333,6 +334,21 @@
   font-size: 15px;
   font-weight: 700;
 }
+.lesson-quiz-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.lesson-quiz-complete {
+  display: inline-grid;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  margin-top: -4px;
+  place-items: center;
+  border: 2px solid #55d9af;
+  border-radius: 50%;
+  color: #55d9af;
+  font-size: 15px;
+  line-height: 1;
+}
+.lesson-quiz-complete[hidden] { display: none; }
 .lesson-quiz-option {
   display: flex;
   align-items: flex-start;

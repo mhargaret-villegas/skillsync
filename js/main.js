@@ -34,7 +34,7 @@ function updateDashboardDate() {
 }
 
 function navigate(route, params = {}) {
-  const activeRoute = renderRoute(route, routes, main, params);
+  const activeRoute = renderRoute(route, routes, main, { ...params, state });
   const activeNavigationRoute = activeRoute === 'moduleLesson' ? 'modules' : activeRoute;
   document.querySelectorAll('.sidebar [data-route]').forEach(button => {
     button.classList.toggle('active', button.dataset.route === activeNavigationRoute);

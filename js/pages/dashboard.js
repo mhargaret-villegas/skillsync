@@ -1,4 +1,9 @@
 import { module01Lessons } from '../data/module-01-lessons.js';
+import {
+  getModule01LessonId,
+  getModule01ResumeLessonIndex,
+  isModule01Complete
+} from '../features/lesson-progress.js';
 
 export const landing = () => `
 <section class="landing">
@@ -13,10 +18,27 @@ export const landing = () => `
   </div>
 </section>`;
 
-export const dashboard = () => {
+export const dashboard = ({ state = {} } = {}) => {
   const now = new Date();
   const today = new Intl.DateTimeFormat('en', {weekday:'long', month:'long', day:'numeric'}).format(now);
   const dateTime = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const lessonIndex = getModule01ResumeLessonIndex(state);
+  const lesson = module01Lessons[lessonIndex];
+  const lessonNumber = String(lessonIndex + 1).padStart(2, '0');
+  const lessonId = getModule01LessonId(lessonIndex);
+  const hasBeenRead = Array.isArray(state.readLessons) && state.readLessons.includes(lessonId);
+  const quizPassed = Array.isArray(state.passedQuizzes) && state.passedQuizzes.includes(lessonId);
+  const moduleComplete = isModule01Complete(state);
+  const nextLesson = module01Lessons[lessonIndex + 1];
+  const nextTarget = nextLesson
+    ? `Lesson ${String(lessonIndex + 2).padStart(2, '0')}`
+    : 'Module 02';
+  const focusLocation = moduleComplete
+    ? `Module 01 complete · Review Lesson ${lessonNumber}`
+    : `Module 01 · Lesson ${lessonNumber} of ${module01Lessons.length}`;
+  const nextStep = nextLesson
+    ? `Next: ${nextTarget} · ${nextLesson.title}`
+    : 'Next: Module 02';
   return `
   <div class="dashboard-page">
     <section class="dashboard-hero">
@@ -59,17 +81,25 @@ export const dashboard = () => {
     </section>
 
     <section class="focus-panel">
-      <div class="focus-heading"><span class="title-icon calendar-icon" aria-hidden="true">▦</span><h2>Today's Learning Focus</h2><span class="time-pill"><span aria-hidden="true">◷</span> ~ 20 min left</span></div>
+      <div class="focus-heading">
+        <span class="title-icon calendar-icon" aria-hidden="true">▦</span>
+        <div class="focus-heading-copy">
+          <h2>Today's Learning Focus</h2>
+          <p class="focus-current-lesson">${focusLocation}</p>
+        </div>
+        <span class="time-pill" aria-label="${moduleComplete ? 'Module 01 complete' : `Estimated lesson time: ${lesson.time}`}"><span aria-hidden="true">◷</span> ${moduleComplete ? 'Module complete' : `~ ${lesson.time}`}</span>
+      </div>
       <div class="focus-content">
         <div class="target-art" aria-hidden="true"><div class="target-rings"><i></i><i></i><i></i><b>➤</b></div></div>
         <div class="focus-divider"></div>
         <div class="focus-tasks">
-          <label><input type="checkbox"><span>Review CSS selectors</span></label>
-          <label><input type="checkbox"><span>Complete the practice quiz</span></label>
-          <label><input type="checkbox"><span>Try a mini coding challenge</span></label>
+          <h3 class="focus-lesson-title">${lesson.title}</h3>
+          <p class="focus-step">Step 1 · ${hasBeenRead ? 'Lesson marked as read' : `Mark Lesson ${lessonNumber} as read`}</p>
+          <p class="focus-step">Step 2 · ${quizPassed ? 'Quiz passed' : `Pass quiz to unlock ${nextTarget}`}</p>
+          <p class="focus-step">${nextStep}</p>
         </div>
         <div class="focus-divider focus-divider-end"></div>
-        <button class="start-learning" data-route="modules">Start Learning <span aria-hidden="true">→</span></button>
+        <button class="start-learning" data-resume-lesson="${lessonIndex}" aria-label="Start Module 01 Lesson ${lessonNumber}: ${lesson.title}">Start Learning <span aria-hidden="true">→</span></button>
       </div>
     </section>
   </div>`;

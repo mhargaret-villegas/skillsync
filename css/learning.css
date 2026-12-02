@@ -30,5 +30,6 @@
 .module-lock-icon[hidden] { display: none; }
 .module-lock-icon svg { width: 14px; height: 14px; }
 .module-card p { font-size: 10px; color: var(--muted); line-height: 1.6; }
+.module-filter-empty { margin: 16px 0 0; padding: 18px; border: 1px solid var(--glass-border); border-radius: 14px; color: var(--muted); text-align: center; }
 .module-meta { display: flex; justify-content: space-between; font-size: 9px; color: var(--muted); margin-top: 16px; }
 
